@@ -224,7 +224,163 @@ const minimal = () => {
   return svg("Minimal aesthetic art: soft arch, terracotta sun and a single stem", body, grain("grain-n", 0.12));
 };
 
+/* ---------------------------------------------------------------- Atelier */
+const atelier = () => {
+  const GOLD = "#B8963E", GOLD_L = "#E3C46E", GOLD_D = "#7A5F1E", INK = "#1A1712", CREAM = "#F3E6B8", WOOD = "#5A4226";
+  // Ornate frame: outer gold, beaded inner edge, then the painting.
+  const beads = [];
+  for (let x = 74; x <= 166; x += 7) beads.push(`<circle cx="${x}" cy="47" r="1.5" fill="${GOLD_L}"/><circle cx="${x}" cy="149" r="1.5" fill="${GOLD_L}"/>`);
+  for (let y = 54; y <= 142; y += 7) beads.push(`<circle cx="67" cy="${y}" r="1.5" fill="${GOLD_L}"/><circle cx="173" cy="${y}" r="1.5" fill="${GOLD_L}"/>`);
+  const body = `
+  <!-- easel -->
+  <path d="M120 26 L76 222" stroke="${WOOD}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120 26 L164 222" stroke="${WOOD}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120 26 L120 210" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+  <rect x="62" y="158" width="116" height="8" rx="2" fill="${INK}"/>
+  <!-- frame -->
+  <g filter="url(#grain-a)">
+    <rect x="54" y="34" width="132" height="128" rx="3" fill="${GOLD_D}"/>
+    <rect x="57" y="37" width="126" height="122" rx="2" fill="${GOLD}"/>
+  </g>
+  ${[[57, 37], [183, 37], [57, 159], [183, 159]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${GOLD_L}"/><circle cx="${x}" cy="${y}" r="3.2" fill="${GOLD_D}"/>`).join("")}
+  ${beads.join("")}
+  <rect x="72" y="52" width="96" height="92" fill="${GOLD_D}"/>
+  <!-- the original: a warm, painterly scene -->
+  <g filter="url(#grain-a)">
+    <rect x="74" y="54" width="92" height="88" fill="${CREAM}"/>
+    <circle cx="140" cy="80" r="16" fill="${GOLD_L}"/>
+    <path d="M74 118 C92 100 108 104 122 112 C136 96 152 98 166 108 V142 H74 Z" fill="#2E3B33"/>
+    <path d="M74 128 C96 118 118 122 140 130 C150 126 158 126 166 128 V142 H74 Z" fill="${INK}"/>
+  </g>
+  <path d="M84 70 C96 64 108 66 118 72" stroke="${GOLD}" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+  <!-- palette resting against the easel -->
+  <g transform="rotate(-18 76 204)">
+    <path d="M40 204 C40 186 62 176 86 180 C108 184 116 198 106 208 C100 214 92 208 86 214 C80 222 88 228 76 230 C54 232 40 220 40 204 Z" fill="${WOOD}"/>
+    <circle cx="68" cy="214" r="5" fill="#FCFAF7"/>
+    ${[[54, 198, "#C4202E"], [66, 190, GOLD_L], [82, 190, "#2F5C8A"], [96, 198, "#2E6B3F"], [52, 212, "#F3F0E8"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/>`).join("")}
+  </g>
+  <!-- brush -->
+  <g transform="rotate(32 190 200)">
+    <rect x="186" y="168" width="5" height="44" rx="2.5" fill="${INK}"/>
+    <rect x="185.5" y="160" width="6" height="9" fill="${GOLD}"/>
+    <path d="M185.5 160 C185.5 150 188.5 144 188.5 140 C188.5 144 191.5 150 191.5 160 Z" fill="#C4202E"/>
+  </g>`;
+  return svg("Atelier: an original painting in an ornate gold frame on an easel", body, grain("grain-a", 0.14));
+};
+
+/* ------------------------------------------------------------- Madhubani */
+const madhubani = () => {
+  const RED = "#B23A22", GREEN = "#2F6B52", INK = "#3A1A12", CREAM = "#F6E3C2", SAFFRON = "#E39B2D", YELLOW = "#F2C14E";
+
+  // One fish facing right, centred on (0,0), ~160 long.
+  const fishBody = "M-66 0 C-46 -30 28 -36 56 -9 C63 -4 65 4 56 9 C28 36 -46 30 -66 0 Z";
+  const fish = (id, bodyFill) => {
+    const scales = [];
+    for (let row = -2; row <= 2; row += 1) {
+      for (let col = 0; col < 4; col += 1) {
+        const x = -6 + col * 8 + (row % 2 ? 4 : 0);
+        const y = row * 8;
+        scales.push(`<path d="M${x - 4} ${y} A4 4 0 0 1 ${x + 4} ${y}" stroke="${INK}" stroke-width="1.2"/>`);
+      }
+    }
+    const hatch = [];
+    for (let k = -50; k <= 0; k += 5) hatch.push(`<path d="M${k} -30 L${k + 22} 30 M${k + 22} -30 L${k} 30" stroke="${GREEN}" stroke-width="1"/>`);
+    return `
+    <clipPath id="${id}"><path d="${fishBody}"/></clipPath>
+    <path d="M-62 0 L-90 -24 C-82 -8 -82 8 -90 24 Z" fill="${GREEN}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${[-14, -6, 2, 10, 18].map((y) => `<path d="M-66 0 L-84 ${y * 1.05}" stroke="${YELLOW}" stroke-width="1.2"/>`).join("")}
+    <path d="M-8 -26 C0 -40 16 -40 22 -28 Z" fill="${SAFFRON}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-8 26 C0 38 14 38 20 28 Z" fill="${SAFFRON}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${fishBody}" fill="${bodyFill}"/>
+    <g clip-path="url(#${id})">
+      <rect x="-66" y="-40" width="18" height="80" fill="${RED}"/>
+      ${[-62, -56, -50].map((x) => `<path d="M${x} -40 V40" stroke="${YELLOW}" stroke-width="1.6"/>`).join("")}
+      <g>${hatch.join("")}</g>
+      ${scales.join("")}
+      <rect x="28" y="-40" width="40" height="80" fill="${CREAM}"/>
+    </g>
+    ${[-48, -46, -12, -10, 26, 28].map((x) => `<path d="M${x} -40 V40" stroke="${INK}" stroke-width="1.4" clip-path="url(#${id})"/>`).join("")}
+    <path d="M28 -22 C36 -10 36 10 28 22" stroke="${RED}" stroke-width="2.2" fill="none"/>
+    <circle cx="44" cy="-6" r="7.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/>
+    <circle cx="45.5" cy="-6" r="3.8" fill="${INK}"/>
+    <path d="M58 4 q-4 3 -9 3" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="${fishBody}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  };
+
+  // Folk border ring: sawtooth triangles between two circles.
+  const teeth = [];
+  const n = 36;
+  for (let i = 0; i < n; i += 1) {
+    const a0 = (i / n) * 360, a1 = ((i + 1) / n) * 360, am = (a0 + a1) / 2;
+    const [x0, y0] = pt(120, 120, 100, a0), [x1, y1] = pt(120, 120, 100, a1), [xm, ym] = pt(120, 120, 110, am);
+    teeth.push(`<path d="M${x0} ${y0} L${xm} ${ym} L${x1} ${y1} Z" fill="${i % 2 ? GREEN : RED}"/>`);
+  }
+  const body = `
+  <circle cx="120" cy="120" r="113" fill="${CREAM}" stroke="${INK}" stroke-width="2.5"/>
+  ${teeth.join("\n  ")}
+  <circle cx="120" cy="120" r="100" fill="#FBEFD9" stroke="${INK}" stroke-width="2"/>
+  <circle cx="120" cy="120" r="94" stroke="${RED}" stroke-width="1.4" stroke-dasharray="1 4" stroke-linecap="round"/>
+  <g transform="translate(124 88) scale(0.86)">${fish("fish-a", "#F3D59A")}</g>
+  <g transform="translate(116 152) scale(-0.86 0.86)">${fish("fish-b", "#F3D59A")}</g>`;
+  return svg("Madhubani art: a pair of patterned fish inside a folk-art border", body);
+};
+
+/* -------------------------------------------------------------- Abstract */
+const abstract = () => {
+  const NAVY = "#2A364A", BLUE = "#5A6C8A", SKY = "#A8BCD4", GOLD = "#D9A441", OCHRE = "#B8742A", PALE = "#E6EDF5";
+  // Palette-knife stroke: wavy edges, a thick paint ridge where the knife
+  // stopped (right), and a broken dry-drag tail where it started (left).
+  const swipe = (x, y, w, h, angle, fill, streak, seed) => {
+    const steps = 14;
+    const top = [], bottom = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const px = x + 22 + t * (w - 22);
+      const swell = 0.75 + 0.25 * Math.sin(t * Math.PI); // fuller mid-stroke
+      top.push([r2(px), r2(y + h / 2 - (h / 2) * swell + Math.sin(t * 9 + seed) * 1.6)]);
+      bottom.push([r2(px), r2(y + h / 2 + (h / 2) * swell + Math.sin(t * 7 + seed * 2) * 1.6)]);
+    }
+    const [ex, ety] = top[steps], [, eby] = bottom[steps];
+    const main = `M${top.map((p) => p.join(" ")).join(" L")} C${r2(ex + h * 0.55)} ${r2(ety)} ${r2(ex + h * 0.55)} ${r2(eby)} ${ex} ${eby} L${bottom.slice().reverse().map((p) => p.join(" ")).join(" L")} Z`;
+    // Dry-drag tail: separate strands of varying length.
+    const strands = [0.14, 0.26, 0.37, 0.5, 0.61, 0.73, 0.85].map((f, i) => {
+      const len = 4 + ((i * 11 + seed * 7) % 17);
+      const sy = r2(y + h * f);
+      return `<path d="M${x + 30} ${sy} H${x + 24 - len}" stroke="${fill}" stroke-width="${r2(h * 0.075)}" stroke-linecap="round" opacity="${i % 3 ? 1 : 0.7}"/>`;
+    }).join("");
+    const ridge = `<path d="M${ex} ${ety} C${r2(ex + h * 0.55)} ${r2(ety)} ${r2(ex + h * 0.55)} ${r2(eby)} ${ex} ${eby}" stroke="${streak}" stroke-width="1.6" opacity="0.7"/>`;
+    const streaks = [0.3, 0.55, 0.78].map((f, i) =>
+      `<path d="M${x + 18 + i * 10} ${r2(y + h * f)} C${r2(x + w * 0.45)} ${r2(y + h * f - 2)} ${r2(x + w * 0.7)} ${r2(y + h * f + 2)} ${r2(x + w - 18 - i * 16)} ${r2(y + h * f)}" stroke="${streak}" stroke-width="${1.4 - i * 0.3}" stroke-linecap="round" opacity="0.5"/>`
+    ).join("");
+    return `
+  <g transform="rotate(${angle} ${x + w / 2} ${y + h / 2})">
+    ${strands}
+    <path d="${main}" fill="${fill}"/>
+    ${streaks}
+    ${ridge}
+  </g>`;
+  };
+  const splatter = [
+    [52, 58, 3.2], [62, 48, 1.8], [182, 186, 2.6], [194, 176, 1.6], [172, 196, 1.4], [44, 176, 2.2], [200, 62, 2.4], [208, 74, 1.4],
+  ].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${i % 3 === 0 ? GOLD : NAVY}"/>`).join("");
+  const body = `
+  <g filter="url(#grain-ab)">
+    <circle cx="150" cy="96" r="44" fill="${PALE}"/>
+    ${swipe(36, 70, 156, 36, -16, NAVY, SKY, 1)}
+    ${swipe(60, 108, 140, 30, -8, BLUE, PALE, 2)}
+    ${swipe(30, 140, 126, 28, -22, GOLD, "#F6D58C", 3)}
+    ${swipe(98, 164, 108, 20, -4, SKY, "#FFFFFF", 4)}
+    <path d="M150 52 A44 44 0 0 1 194 96" stroke="${OCHRE}" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M30 210 C70 196 90 222 130 206 C160 194 180 214 214 200" stroke="${NAVY}" stroke-width="1.6" stroke-linecap="round"/>
+  ${splatter}`;
+  return svg("Abstract art: palette-knife swipes in blue and gold", body, grain("grain-ab", 0.16));
+};
+
 const files = {
+  "atelier-collection-vector.svg": atelier(),
+  "madhubani-collection-vector.svg": madhubani(),
+  "abstract-collection-vector.svg": abstract(),
   "tanjore-collection-vector.svg": tanjore(),
   "modern-contemporary-collection-vector.svg": modern(),
   "monochrome-collection-vector.svg": monochrome(),

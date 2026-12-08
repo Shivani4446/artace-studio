@@ -187,6 +187,14 @@ const buildCollectionCopy = (
     advisoryCta: "Book Your Free Design Consultation",
   };
 
+  if (categorySlug === "atelier") {
+    return {
+      ...fallback,
+      heroVectorSrc: "/atelier-collection-vector.svg",
+      heroVectorOnly: true,
+    };
+  }
+
   if (categorySlug === "ganapati-paintings") {
     return {
       ...fallback,
@@ -408,7 +416,7 @@ const buildCollectionCopy = (
       advisoryBody:
         "Not sure whether to go bold or neutral? Unsure which scale works for your wall? Our complimentary art advisory service helps you refine palette, size, and composition before you commit — completely free.",
       advisoryCta: "Book Your Free Design Consultation",
-      heroVectorSrc: "/museum-vector.svg",
+      heroVectorSrc: "/abstract-collection-vector.svg",
       heroBannerImage: "/abstract-collection-bg.webp",
       heroVectorOnly: true,
     };
@@ -536,6 +544,8 @@ const buildCollectionCopy = (
       advisoryBody:
         "Unsure whether lotus, fish, deer, or a custom motif will suit your wall? Our complimentary art advisory service helps you shortlist the right size, color palette, and placement before you buy.",
       advisoryCta: "Book Your Free Folk Art Consultation",
+      heroVectorSrc: "/madhubani-collection-vector.svg",
+      heroVectorOnly: true,
     };
   }
 
@@ -1145,6 +1155,7 @@ const CollectionLandingPage = async ({
     "abstract-paintings",
     "landscapes-cityscapes-paintings",
     "madhubani-art",
+    "atelier",
     "tanjore-paintings",
     "modern-contemporary-paintings",
     "monochrome-paintings",
