@@ -18,6 +18,62 @@ type FetchWithRetryOptions = {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Public, read-only WordPress routes that are identical for every visitor —
+// the same list wordpress/mu-plugins/artace-rest-cache.php marks cacheable.
+// Never add cart/checkout/order/customer routes here.
+const EDGE_CACHEABLE_ROUTES = [
+  "/wc/store/v1/products",
+  "/wp/v2/posts",
+  "/wp/v2/categories",
+  "/wp/v2/tags",
+  "/wp/v2/media",
+  "/wp/v2/artist",
+];
+const EDGE_CACHE_SECONDS = 300;
+
+const restRouteOf = (url: URL) =>
+  url.pathname.startsWith("/wp-json/")
+    ? url.pathname.slice("/wp-json".length)
+    : url.searchParams.get("rest_route") ?? "";
+
+const hasCredentials = (url: URL, init?: RequestInit) => {
+  if (url.searchParams.has("consumer_key") || url.username) return true;
+  const headers = new Headers(init?.headers);
+  return headers.has("authorization") || headers.has("cookie");
+};
+
+// On Cloudflare (Pages runs this app on Workers) every storefront request to
+// api.artacestudio.com arrives from the same few Cloudflare addresses, so a
+// per-IP rate limit on WordPress sees all shoppers as one client and answers
+// 429 to the whole site. Caching public catalog/blog reads at Cloudflare's
+// edge means repeat renders are served from the edge instead of reaching
+// WordPress. `cf` is a Workers-only fetch option; Node (next dev) ignores it.
+const withEdgeCache = (input: string | URL, init?: RequestInit): RequestInit | undefined => {
+  if (init?.method && init.method.toUpperCase() !== "GET") return init;
+  if (init?.cache === "no-store") return init;
+
+  let url: URL;
+  try {
+    url = new URL(input.toString());
+  } catch {
+    return init;
+  }
+
+  const route = restRouteOf(url);
+  if (!EDGE_CACHEABLE_ROUTES.some((prefix) => route.startsWith(prefix))) return init;
+  if (hasCredentials(url, init)) return init;
+
+  return {
+    ...init,
+    cf: {
+      cacheEverything: true,
+      // Only successful answers are cached (-1 = never store), so a 429/5xx
+      // is never pinned at the edge.
+      cacheTtlByStatus: { "200-299": EDGE_CACHE_SECONDS, "300-599": -1 },
+    },
+  } as RequestInit;
+};
+
 const getRetryDelay = (response: Response, fallbackDelayMs: number) => {
   const retryAfter = response.headers.get("retry-after");
   const retryAfterSeconds = retryAfter ? Number(retryAfter) : Number.NaN;
@@ -52,10 +108,11 @@ export const fetchWithRetry = async (
 ): Promise<Response> => {
   let lastError: unknown;
   const statuses = retryStatuses ? new Set(retryStatuses) : DEFAULT_RETRY_STATUSES;
+  const requestInit = withEdgeCache(input, init);
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      const response = await fetch(input, init);
+      const response = await fetch(input, requestInit);
       if (!shouldRetryResponse(response, statuses) || attempt === retries) {
         return response;
       }

@@ -24,6 +24,14 @@
 | Miss re-check uses a 15s cache instead of `no-store` | `app/shop/[slug]/page.tsx` |
 | Shop listing keeps already-loaded pages if a later page fails; client no longer re-fetches the whole catalog on every visit | `app/shop/page.tsx`, `lib/api-route-handlers/store/products/route.ts`, `components/shop/ShopCatalog.tsx` |
 | Cacheable headers on public catalog REST routes, Set-Cookie stripped | `wordpress/mu-plugins/artace-rest-cache.php` |
+| Public GETs to those same routes are cached at Cloudflare's edge from the Worker itself (`cf.cacheEverything`, 5 min, 2xx only), so repeat renders don't reach WordPress even without the dashboard Cache Rule below | `lib/http/fetch-with-retry.ts` |
+
+**Why the whole site gets 429s at once (seen again Dec 2026 on `/blogs`):**
+storefront requests leave Cloudflare from a few shared Worker addresses, so
+a *per-IP* limit on WordPress treats every shopper and bot as one client.
+`curl https://artacestudio.com/api/blogs` shows the status WordPress returned
+(`Failed to fetch WordPress collection (429)`) while a direct `curl` to
+`api.artacestudio.com` from your own machine still gets 200.
 
 Warm pages already survive outages: Next's fetch cache only stores 200s and
 keeps serving the stale copy when a background refresh fails.
