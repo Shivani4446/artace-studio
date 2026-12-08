@@ -84,6 +84,23 @@ const nextConfig: NextConfig = {
         destination: "/collections/madhubani-art",
         permanent: true,
       },
+      // The Atelier has its own page (app/atelier-collection), not the
+      // generic collection template.
+      {
+        source: "/collections/atelier",
+        destination: "/atelier-collection",
+        permanent: true,
+      },
+      {
+        source: "/atlier-collection",
+        destination: "/atelier-collection",
+        permanent: true,
+      },
+      {
+        source: "/atelier",
+        destination: "/atelier-collection",
+        permanent: true,
+      },
     ];
   },
   images: {

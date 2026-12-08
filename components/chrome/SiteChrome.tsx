@@ -21,6 +21,10 @@ import PromotionModal from "@/components/ui/PromotionModal";
 const SiteChrome = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const isSamora = pathname === "/samora" || pathname?.startsWith("/samora/");
+  // The Atelier (one-of-one originals from INR 1,00,000) is a luxury page:
+  // no discount bar, discount popup or cartoon chat assistant there, and the
+  // WhatsApp button speaks to collectors rather than "ordering".
+  const isAtelier = pathname === "/atelier-collection";
 
   if (isSamora) {
     return <>{children}</>;
@@ -39,24 +43,24 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
       >
         Skip to content
       </a>
-      <PromotionModal />
+      {!isAtelier && <PromotionModal />}
       <ProductImageProtection />
       <div className="sticky top-0 z-[60]" data-site-header>
-        <PromotionBar />
+        {!isAtelier && <PromotionBar />}
         <Navbar />
       </div>
       <div id="main-content">{children}</div>
       <Footer />
-      <ChatWidget />
+      {!isAtelier && <ChatWidget />}
       <Link
         href="https://wa.me/919657609102"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Order on WhatsApp"
+        aria-label={isAtelier ? "Speak with the studio on WhatsApp" : "Order on WhatsApp"}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 transition-transform hover:scale-[1.03] md:bottom-6 md:right-6"
       >
         <span className="hidden rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-black shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:inline-block">
-          Order on WhatsApp
+          {isAtelier ? "Speak with the studio" : "Order on WhatsApp"}
         </span>
         <Image
           src="/whatsapp-icon.svg"

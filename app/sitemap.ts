@@ -29,7 +29,11 @@ const ROOM_SLUGS = ["pooja-room", "living-room", "bedroom", "dining-room"];
 // Category slugs that next.config.ts permanently (308) redirects elsewhere —
 // the sitemap should only ever list the redirect's destination, never a URL
 // that immediately bounces.
-const REDIRECTED_CATEGORY_SLUGS = new Set(["mahadev-nandi-canvas-painting-shiva-devotional-wall-art"]);
+// "atelier" redirects to its standalone page, listed in staticPages instead.
+const REDIRECTED_CATEGORY_SLUGS = new Set([
+  "mahadev-nandi-canvas-painting-shiva-devotional-wall-art",
+  "atelier",
+]);
 
 type WooStoreProductSummary = {
   slug?: string;
@@ -144,6 +148,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${baseUrl}/shop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/collections`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/atelier-collection`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/artists`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/about-us`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/contact-us`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },

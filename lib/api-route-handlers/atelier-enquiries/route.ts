@@ -31,6 +31,20 @@ const ATELIER_ENQUIRY_TO_EMAIL =
 
 const isValidEmail = (value: string) => /\S+@\S+\.\S+/.test(value);
 
+// "private_viewing" comes from the Atelier collection page
+// (app/atelier-collection); productId is then the piece's ID, or
+// "collection" when the visitor has no particular piece in mind.
+const INTENTS = new Set(["acquire", "commission", "private_viewing"]);
+
+const INTENT_LABELS: Record<string, string> = {
+  acquire: "Acquire",
+  commission: "Commission",
+  private_viewing: "Private viewing",
+};
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+
 const generateEnquiryId = (): string => {
   const random = Math.floor(100000 + Math.random() * 900000);
   return `AASENQ${random}`;
@@ -54,7 +68,7 @@ const buildEmailText = (payload: AtelierEnquiryPayload, enquiryId: string) => {
   return [
     `New Atelier Enquiry (Enquiry ID: ${enquiryId})`,
     "",
-    `Intent: ${payload.intent}`,
+    `Intent: ${INTENT_LABELS[payload.intent] ?? payload.intent}`,
     "",
     "Product:",
     `${payload.productName} (${payload.productSlug})`,
@@ -85,7 +99,7 @@ export async function POST(request: Request) {
     productSlug: String(payload.productSlug || "").trim(),
     // Constrain to a known set: this string is stored and emailed, and an
     // unexpected value should not be able to smuggle arbitrary text through.
-    intent: payload.intent === "commission" ? "commission" : "acquire",
+    intent: INTENTS.has(payload.intent) ? payload.intent : "acquire",
     name: clampText(String(payload.name || ""), MAX_NAME_LENGTH),
     email: String(payload.email || "").trim(),
     phone: clampText(String(payload.phone || ""), MAX_PHONE_LENGTH),
@@ -150,9 +164,11 @@ export async function POST(request: Request) {
     const emailText = buildEmailText(sanitized, enquiryId);
     await sendTransactionalEmail({
       to: ATELIER_ENQUIRY_TO_EMAIL,
-      subject: `New Atelier Enquiry from ${sanitized.name} (${enquiryId})`,
+      subject: `New Atelier ${INTENT_LABELS[sanitized.intent] ?? "Enquiry"} request from ${sanitized.name} (${enquiryId})`,
       text: emailText,
-      html: `<pre>${emailText}</pre>`,
+      // Visitor-supplied text: escape it so it can't inject markup into the
+      // studio's inbox.
+      html: `<pre>${escapeHtml(emailText)}</pre>`,
     });
   } catch {
     return NextResponse.json(

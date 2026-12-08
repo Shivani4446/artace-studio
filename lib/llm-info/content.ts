@@ -96,7 +96,7 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
     links: [
       { label: "Shop all paintings", path: "/shop" },
       { label: "All collections", path: "/collections" },
-      { label: "The Atelier (one-of-one originals)", path: "/collections/atelier" },
+      { label: "The Atelier (one-of-one originals)", path: "/atelier-collection" },
       { label: "Ganapati paintings", path: "/collections/ganapati-paintings" },
       { label: "Radha Krishna paintings", path: "/collections/radha-krishna-paintings" },
       { label: "Buddha paintings", path: "/collections/buddha-paintings" },

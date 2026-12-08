@@ -187,14 +187,6 @@ const buildCollectionCopy = (
     advisoryCta: "Book Your Free Design Consultation",
   };
 
-  if (categorySlug === "atelier") {
-    return {
-      ...fallback,
-      heroVectorSrc: "/atelier-collection-vector.svg",
-      heroVectorOnly: true,
-    };
-  }
-
   if (categorySlug === "ganapati-paintings") {
     return {
       ...fallback,
@@ -1155,7 +1147,6 @@ const CollectionLandingPage = async ({
     "abstract-paintings",
     "landscapes-cityscapes-paintings",
     "madhubani-art",
-    "atelier",
     "tanjore-paintings",
     "modern-contemporary-paintings",
     "monochrome-paintings",

@@ -599,6 +599,105 @@ img.protected-image {
   animation: luxe-sheen 3.6s ease-in-out infinite;
 }
 
+/* The Atelier collection page (app/atelier-collection).
+   Slow, gallery-paced motion; transform/opacity only. Everything is visible
+   by default and only hidden once JS has hydrated (data-reveal="waiting"). */
+.atelier-reveal {
+  transition:
+    opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-reveal[data-reveal="waiting"][data-variant="rise"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+.atelier-reveal[data-reveal="waiting"][data-variant="fade"] {
+  opacity: 0;
+}
+.atelier-reveal[data-variant="line"] {
+  transform-origin: left center;
+}
+.atelier-reveal[data-reveal="waiting"][data-variant="line"] {
+  transform: scaleX(0);
+}
+
+@keyframes atelier-settle {
+  from {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  /* No opacity here: it eases to the image's own (class-set) opacity. */
+  to {
+    transform: scale(1);
+  }
+}
+.atelier-hero-art {
+  animation: atelier-settle 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes atelier-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+.atelier-scroll-cue {
+  animation: atelier-breathe 3s ease-in-out infinite;
+}
+
+/* Plate: the detail image crossfades in on hover/focus, slowly. */
+.atelier-plate-detail {
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-plate:hover .atelier-plate-detail,
+.atelier-plate:focus-within .atelier-plate-detail {
+  opacity: 1;
+  transform: scale(1);
+}
+.atelier-plate-primary {
+  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-plate:hover .atelier-plate-primary {
+  transform: scale(1.03);
+}
+
+/* The global `p { font-family: Inter !important }` rule above would otherwise
+   turn the page's serif statements into sans. Scoped to the Atelier page. */
+.atelier-page p.font-display,
+.atelier-page em.font-display {
+  font-family: var(--font-sentient), serif !important;
+}
+
+.atelier-gold-text {
+  background: linear-gradient(100deg, #b8924a 0%, #e9d29a 45%, #c9a961 70%, #9c7a3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-reveal,
+  .atelier-reveal[data-reveal="waiting"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .atelier-hero-art,
+  .atelier-scroll-cue,
+  .atelier-plate-detail,
+  .atelier-plate-primary {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Samora — Navratri festive section.
    Every one of these animates transform/opacity only, never layout properties,
    so none of them can trigger reflow on scroll. The offer ribbon reuses the

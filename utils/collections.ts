@@ -117,8 +117,14 @@ const COLLECTION_THEME_MAP: Record<string, CollectionTheme> = {
 
 export const collectionLinkItems = COLLECTION_LINK_ITEMS;
 
+// Collections with their own standalone page instead of /collections/[slug].
+// next.config.ts redirects the /collections/<slug> URL to it.
+const STANDALONE_COLLECTION_PATHS: Record<string, string> = {
+  atelier: "/atelier-collection",
+};
+
 export const getCollectionHref = (categorySlug: string) =>
-  `/collections/${encodeURIComponent(categorySlug)}`;
+  STANDALONE_COLLECTION_PATHS[categorySlug] ?? `/collections/${encodeURIComponent(categorySlug)}`;
 
 export const getCollectionTheme = (categorySlug: string): CollectionTheme => {
   return (
