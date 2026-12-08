@@ -12,11 +12,13 @@ import {
   extractRankMathFaq,
 } from "@/utils/article";
 import { decodeHtmlEntities, stripHtmlAndDecode } from "@/utils/text";
-import { generateFaqSchema } from "@/lib/schema";
+import { generateFaqSchema, generatePersonSchema } from "@/lib/schema";
 import { buildSiteUrl } from "@/lib/site";
 import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
 import {
+  blogAuthorPath,
   getWordPressBlogSiteUrl,
+  resolveWordPressPostAuthor,
   resolveWordPressPostTags,
   type WordPressBlogPost,
 } from "@/utils/wordpress-blog";
@@ -66,22 +68,6 @@ const getPost = cache(async (slug: string): Promise<WordPressBlogPost | null> =>
   // dead URLs can't hammer WordPress) before returning a 404.
   return fetchPost(endpoint, { next: { revalidate: 15 } });
 });
-
-async function getAuthor(authorId: number) {
-  const siteUrl = getWordPressBlogSiteUrl();
-  try {
-    const res = await fetchWithRetry(
-      `${siteUrl}/wp-json/wp/v2/users/${authorId}`,
-      { next: { revalidate: 60 } },
-    );
-
-    if (!res.ok) return null;
-
-    return res.json();
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -137,13 +123,31 @@ const SingleBlogPage = async ({ params }: Props) => {
     ? formatArticleDate(post.modified)
     : undefined;
 
-  // Fetch author data if available
-  let author = null;
-  if (post._embedded?.author?.[0]) {
-    author = post._embedded.author[0];
-  } else if (post.author) {
-    author = await getAuthor(post.author);
-  }
+  // The post's own author, from the artace_author REST field (no extra request).
+  const author = resolveWordPressPostAuthor(post);
+  const authorUrl = author ? buildSiteUrl(blogAuthorPath(author.slug)) : undefined;
+  const postUrl = buildSiteUrl(`/blogs/${slug}`);
+  const featuredImage = post._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: stripHtmlAndDecode(post.title?.rendered ?? ""),
+    description: stripHtmlAndDecode(post.excerpt?.rendered ?? "") || undefined,
+    url: postUrl,
+    mainEntityOfPage: postUrl,
+    image: featuredImage || undefined,
+    datePublished: post.date || undefined,
+    dateModified: post.modified || post.date || undefined,
+    author: author
+      ? generatePersonSchema({
+          name: author.name,
+          url: authorUrl,
+          image: author.avatar ?? undefined,
+          sameAs: author.links,
+        })
+      : { "@type": "Organization", name: "Artace Studio", url: buildSiteUrl("/") },
+    publisher: { "@type": "Organization", name: "Artace Studio", url: buildSiteUrl("/") },
+  };
 
   // Tag names come from the embedded terms (_embed), so no extra request.
   const resolvedTags = resolveWordPressPostTags(post, []);
@@ -158,6 +162,10 @@ const SingleBlogPage = async ({ params }: Props) => {
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
       {faqSchema && (
         <script
           type="application/ld+json"
@@ -182,7 +190,7 @@ const SingleBlogPage = async ({ params }: Props) => {
         embeddedProductIds={embeddedProductIds}
         embeddedProductSlugs={embeddedProductSlugs}
         faqItems={faqItems}
-        aiShareUrl={buildSiteUrl(`/blogs/${slug}`)}
+        aiShareUrl={postUrl}
         aiShareTitle={stripHtmlAndDecode(post.title?.rendered ?? "") || undefined}
       />
     </main>

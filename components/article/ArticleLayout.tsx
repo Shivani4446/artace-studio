@@ -10,6 +10,8 @@ import AddToCartButton from "@/components/cart/AddToCartButton";
 import { decodeHtmlEntities } from "@/utils/text";
 import BlogContentWithProducts from "@/components/blog/BlogContentWithProducts";
 import FaqAccordion from "@/components/blog/FaqAccordion";
+import AuthorAvatar from "@/components/blog/AuthorAvatar";
+import { blogAuthorPath, type BlogAuthor } from "@/utils/wordpress-blog";
 import type { FaqItem } from "@/utils/article";
 import { getExchangeRates } from "@/lib/currency/rates";
 import { formatConvertedPrice } from "@/lib/currency/convert";
@@ -28,11 +30,7 @@ type Props = {
   readTimeMinutes?: number;
   toc: TocItem[];
   contentHtml: string;
-  author?: {
-    name?: string;
-    description?: string;
-    avatar_urls?: Record<string, string>;
-  } | null;
+  author?: BlogAuthor | null;
   tags?: string[];
   embeddedProductIds?: number[];
   embeddedProductSlugs?: string[];
@@ -412,6 +410,22 @@ const ArticleLayout = async ({
             </div>
           ) : null}
 
+          {author && (
+            <Link
+              href={blogAuthorPath(author.slug)}
+              rel="author"
+              className="group mt-8 inline-flex items-center gap-3"
+            >
+              <AuthorAvatar name={author.name} src={author.avatar} size={40} />
+              <span className="text-[15px] text-[#6b6962]">
+                By{" "}
+                <span className="font-medium text-[#1c1d1f] underline-offset-4 group-hover:underline">
+                  {author.name}
+                </span>
+              </span>
+            </Link>
+          )}
+
           {(lastUpdated || readTimeMinutes || (tags && tags.length > 0)) && (
             <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-[#6b6962] md:text-[15px]">
               {lastUpdated && <span>Last Updated: {lastUpdated}</span>}
@@ -481,22 +495,32 @@ const ArticleLayout = async ({
         <div className="hidden md:block" />
         <div className="max-w-[760px]">
           <div className="bg-[#FAF9F6] rounded-2xl p-6 md:p-8 border border-gray-100">
-            <div className="flex items-center gap-5">
-              {author.avatar_urls?.["96"] && (
-                <img
-                  src={author.avatar_urls["96"]}
-                  alt={author.name || "Author"}
-                  className="w-14 h-14 rounded-full object-cover"
-                />
-              )}
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <Link href={blogAuthorPath(author.slug)} rel="author" className="shrink-0">
+                <AuthorAvatar name={author.name} src={author.avatar} size={72} />
+              </Link>
 
-              <div>
-                <p className="font-display text-[22px] text-[#1c1d1f]">
-                  {author.name || "Artace Studio Team"}
+              <div className="min-w-0">
+                <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#8a7f71]">
+                  Written by
                 </p>
-                <p className="text-[15px] text-[#65635d]">
-                  {author.description || "Contributor at Artace Studio"}
+                <p className="mt-1 font-display text-[24px] leading-tight text-[#1c1d1f]">
+                  <Link href={blogAuthorPath(author.slug)} rel="author" className="hover:underline underline-offset-4">
+                    {author.name}
+                  </Link>
                 </p>
+                {author.description && (
+                  <p className="mt-2 text-[15px] leading-7 text-[#65635d]">
+                    {author.description}
+                  </p>
+                )}
+                <Link
+                  href={blogAuthorPath(author.slug)}
+                  className="group mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-[#1c1d1f]"
+                >
+                  More from {author.name}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
             </div>
           </div>

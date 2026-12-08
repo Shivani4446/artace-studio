@@ -106,7 +106,7 @@ const FeaturedCard = ({ post, label }: { post: BlogArchivePost; label: string })
   </article>
 );
 
-const PostCard = ({
+export const PostCard = ({
   post,
   label,
   priority,

@@ -26,6 +26,25 @@ export type WordPressEmbeddedTerm = {
   taxonomy?: string;
 };
 
+/** Set by wordpress/mu-plugins/artace-blog-authors.php. */
+export type WordPressPostAuthorField = {
+  id?: number;
+  name?: string;
+  slug?: string;
+  description?: string;
+  avatar?: string | null;
+  links?: string[];
+};
+
+export type BlogAuthor = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  avatar: string | null;
+  links: string[];
+};
+
 export type WordPressBlogPost = {
   id: number;
   slug: string;
@@ -37,6 +56,7 @@ export type WordPressBlogPost = {
   author?: number;
   categories?: number[];
   tags?: number[];
+  artace_author?: WordPressPostAuthorField | null;
   _embedded?: {
     author?: Array<Record<string, unknown>>;
     ["wp:featuredmedia"]?: WordPressEmbeddedMedia[];
@@ -63,6 +83,7 @@ export type WordPressNormalizedBlogPost = {
   tags: string[];
   publishedAt: string | null;
   modifiedAt: string | null;
+  author: BlogAuthor | null;
 };
 
 type FetchOptions = {
@@ -207,6 +228,87 @@ export const resolveWordPressPostTags = (
   return uniqueSortedStrings([...tagsFromIds, ...tagsFromEmbedded]);
 };
 
+const slugifyName = (value: string) =>
+  value
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const toAuthor = (
+  id: number,
+  raw: { name?: unknown; slug?: unknown; description?: unknown; avatar?: unknown; links?: unknown }
+): BlogAuthor | null => {
+  const name = typeof raw.name === "string" ? stripHtmlAndDecode(raw.name) : "";
+  if (!id || !name) return null;
+  const slug =
+    (typeof raw.slug === "string" && slugifyName(raw.slug)) ||
+    slugifyName(name) ||
+    `author-${id}`;
+  return {
+    id,
+    name,
+    slug,
+    description: typeof raw.description === "string" ? stripHtmlAndDecode(raw.description) : "",
+    avatar: typeof raw.avatar === "string" && raw.avatar ? raw.avatar : null,
+    links: Array.isArray(raw.links)
+      ? raw.links.filter(
+          (link): link is string => typeof link === "string" && /^https?:\/\//i.test(link)
+        )
+      : [],
+  };
+};
+
+/**
+ * The post's own author. Reads the artace_author field first: WordPress's
+ * /wp/v2/users (and so _embedded.author) is blocked by Wordfence and comes
+ * back as an error object, which must not be mistaken for an author.
+ */
+export const resolveWordPressPostAuthor = (post: WordPressBlogPost): BlogAuthor | null => {
+  const field = post.artace_author;
+  if (field && typeof field === "object") {
+    const author = toAuthor(Number(field.id ?? post.author ?? 0), field);
+    if (author) return author;
+  }
+
+  const embedded = post._embedded?.author?.[0];
+  if (embedded && typeof embedded === "object" && !("code" in embedded)) {
+    const avatarUrls = embedded.avatar_urls as Record<string, string> | undefined;
+    // The embedded slug is the user_nicename (often the login), so the public
+    // slug is derived from the display name instead.
+    return toAuthor(Number(embedded.id ?? post.author ?? 0), {
+      name: embedded.name,
+      description: embedded.description,
+      avatar: avatarUrls?.["96"] ?? avatarUrls?.["48"],
+    });
+  }
+
+  return null;
+};
+
+export type BlogAuthorSummary = BlogAuthor & { postCount: number };
+
+/**
+ * One entry per author slug with at least one post. The slug comes from the
+ * WordPress display name, so each author needs a distinct display name
+ * (two users with the same one would share a page).
+ */
+export const collectBlogAuthors = (
+  posts: Array<{ author: BlogAuthor | null }>
+): BlogAuthorSummary[] => {
+  const bySlug = new Map<string, BlogAuthorSummary>();
+  for (const post of posts) {
+    if (!post.author) continue;
+    const existing = bySlug.get(post.author.slug);
+    if (existing) existing.postCount += 1;
+    else bySlug.set(post.author.slug, { ...post.author, postCount: 1 });
+  }
+  return [...bySlug.values()];
+};
+
+export const blogAuthorPath = (slug: string) => `/blogs/author/${slug}`;
+
 export const normalizeWordPressBlogPosts = (
   posts: WordPressBlogPost[],
   categories: WordPressTaxonomyTerm[],
@@ -230,6 +332,7 @@ export const normalizeWordPressBlogPosts = (
       tags: resolveWordPressPostTags(post, tags),
       publishedAt: post.date || null,
       modifiedAt: post.modified || post.date || null,
+      author: resolveWordPressPostAuthor(post),
     };
   });
 

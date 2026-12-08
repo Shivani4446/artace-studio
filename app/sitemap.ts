@@ -3,6 +3,12 @@ import { getSiteOrigin } from "@/lib/site";
 import { getAllArtists } from "@/lib/artists/directory";
 import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
 import { hasSamoraTag } from "@/lib/samora/products";
+import {
+  blogAuthorPath,
+  collectBlogAuthors,
+  resolveWordPressPostAuthor,
+  type WordPressBlogPost,
+} from "@/utils/wordpress-blog";
 
 // Cloudflare Pages (via @cloudflare/next-on-pages) requires every route to be
 // edge-compatible, and this route now does live fetches, so it must declare
@@ -31,7 +37,12 @@ type WooStoreProductSummary = {
   categories?: { slug?: string }[];
   tags?: { slug?: string }[];
 };
-type WpPostSummary = { slug?: string; modified?: string };
+type WpPostSummary = {
+  slug?: string;
+  modified?: string;
+  author?: number;
+  artace_author?: WordPressBlogPost["artace_author"];
+};
 
 const getApiBaseUrl = () => {
   const apiBaseUrl =
@@ -89,7 +100,7 @@ async function fetchAllBlogPosts(): Promise<WpPostSummary[]> {
   for (let page = 1; page <= MAX_BLOG_PAGES; page += 1) {
     try {
       const response = await fetchWithRetry(
-        `${apiBaseUrl}/wp-json/wp/v2/posts?per_page=${BLOG_POSTS_PER_PAGE}&page=${page}&_fields=slug,modified&status=publish`,
+        `${apiBaseUrl}/wp-json/wp/v2/posts?per_page=${BLOG_POSTS_PER_PAGE}&page=${page}&_fields=id,slug,modified,author,artace_author&status=publish`,
         { next: { revalidate } }
       );
       if (!response.ok) break;
@@ -248,6 +259,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
+  // One page per blog author (app/blogs/author/[slug]), dated by their most
+  // recently updated post.
+  const latestByAuthorSlug = new Map<string, Date>();
+  const blogAuthors = collectBlogAuthors(
+    blogPosts.map((post) => {
+      const author = resolveWordPressPostAuthor({ id: 0, slug: post.slug ?? "", ...post });
+      if (author && post.modified) {
+        const modified = new Date(post.modified);
+        const latest = latestByAuthorSlug.get(author.slug);
+        if (!Number.isNaN(modified.getTime()) && (!latest || modified > latest)) {
+          latestByAuthorSlug.set(author.slug, modified);
+        }
+      }
+      return { author };
+    })
+  );
+  const blogAuthorPages: MetadataRoute.Sitemap = blogAuthors.map((author) => ({
+    url: `${baseUrl}${blogAuthorPath(author.slug)}`,
+    lastModified: latestByAuthorSlug.get(author.slug) ?? now,
+    changeFrequency: "monthly" as const,
+    priority: 0.4,
+  }));
+
   const samoraJournalPages: MetadataRoute.Sitemap = samoraJournalPosts
     .filter((post) => Boolean(post.slug))
     .map((post) => ({
@@ -266,5 +300,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...samoraProductPages,
     ...samoraJournalPages,
     ...blogPages,
+    ...blogAuthorPages,
   ];
 }
