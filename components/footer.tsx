@@ -56,7 +56,10 @@ const footerSections: FooterSection[] = [
   {
     title: "Shop Worldwide",
     links: [
+      { label: "United States", href: "/original-paintings-for-sale-usa" },
       { label: "United Kingdom", href: "/original-abstract-art-for-sale-uk" },
+      { label: "UAE", href: "/original-paintings-for-sale-uae" },
+      { label: "Australia", href: "/original-abstract-art-for-sale-australia" },
       { label: "Ireland", href: "/original-paintings-for-sale-ireland" },
       { label: "New Zealand", href: "/original-abstract-art-for-sale-nz" },
     ],

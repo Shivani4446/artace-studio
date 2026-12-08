@@ -778,3 +778,45 @@ img.protected-image {
     animation: none;
   }
 }
+
+/* Country landing pages (components/country-landing). The site-wide
+   p { Inter !important } rule would flatten serif taglines and notes. */
+.country-page p.font-display {
+  font-family: var(--font-sentient), serif !important;
+}
+@keyframes country-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.country-marquee {
+  animation: country-marquee 42s linear infinite;
+}
+@keyframes country-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.country-stamp-ring {
+  transform-origin: 50% 50%;
+  animation: country-spin 28s linear infinite;
+}
+@keyframes country-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.country-float {
+  animation: country-float 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .country-marquee,
+  .country-stamp-ring,
+  .country-float {
+    animation: none !important;
+  }
+}

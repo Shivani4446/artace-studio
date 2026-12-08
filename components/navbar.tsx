@@ -56,7 +56,10 @@ const roomLinks = [
 ];
 
 const worldwideLinks = [
+  { name: "United States", href: "/original-paintings-for-sale-usa" },
   { name: "United Kingdom", href: "/original-abstract-art-for-sale-uk" },
+  { name: "UAE", href: "/original-paintings-for-sale-uae" },
+  { name: "Australia", href: "/original-abstract-art-for-sale-australia" },
   { name: "Ireland", href: "/original-paintings-for-sale-ireland" },
   { name: "New Zealand", href: "/original-abstract-art-for-sale-nz" },
 ];

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500" fill="none" role="img" aria-label="Elizabeth Tower (Big Ben) and the Palace of Westminster, London">
+  <title>Elizabeth Tower (Big Ben) and the Palace of Westminster, London</title>
+  <defs>
+    <linearGradient id="bb-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C4CEDA"/>
+      <stop offset="1" stop-color="#F1E3CC"/>
+    </linearGradient>
+    <filter id="bb-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.14 0" result="dots"/>
+      <feComposite in="dots" in2="SourceGraphic" operator="in" result="grain"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="grain"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#bb-grain)">
+    <rect width="400" height="500" fill="url(#bb-sky)"/>
+    <circle cx="96" cy="196" r="42" fill="#F8EAD2" opacity="0.85"/>
+    <path d="M72 118 Q75 115 78 120 Q81 115 84 118" stroke="#5B5A62" stroke-width="1.4" fill="none"/>
+    <path d="M90 106 Q93 103 96 108 Q99 103 102 106" stroke="#5B5A62" stroke-width="1.4" fill="none"/>
+    <path d="M106 124 Q109 121 112 126 Q115 121 118 124" stroke="#5B5A62" stroke-width="1.4" fill="none"/>
+    <path d="M294 94 Q297 91 300 96 Q303 91 306 94" stroke="#5B5A62" stroke-width="1.4" fill="none"/>
+    <rect x="0" y="372" width="182" height="88" fill="#CDAE7C"/>
+    <rect x="0" y="372" width="182" height="6" fill="#A8895A"/>
+    <polygon points="4,372 7,356 10,372" fill="#A8895A"/>
+    <rect x="8" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="20,372 23,356 26,372" fill="#A8895A"/>
+    <rect x="24" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="36,372 39,356 42,372" fill="#A8895A"/>
+    <rect x="40" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="52,372 55,356 58,372" fill="#A8895A"/>
+    <rect x="56" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="68,372 71,356 74,372" fill="#A8895A"/>
+    <rect x="72" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="84,372 87,356 90,372" fill="#A8895A"/>
+    <rect x="88" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="100,372 103,356 106,372" fill="#A8895A"/>
+    <rect x="104" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="116,372 119,356 122,372" fill="#A8895A"/>
+    <rect x="120" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="132,372 135,356 138,372" fill="#A8895A"/>
+    <rect x="136" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="148,372 151,356 154,372" fill="#A8895A"/>
+    <rect x="152" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="164,372 167,356 170,372" fill="#A8895A"/>
+    <rect x="168" y="388" width="4" height="22" rx="2" fill="#8C7350" opacity="0.6"/>
+    <rect x="246" y="392" width="156" height="68" fill="#CDAE7C"/>
+    <polygon points="254,392 257,378 260,392" fill="#A8895A"/>
+    <rect x="258" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="270,392 273,378 276,392" fill="#A8895A"/>
+    <rect x="274" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="286,392 289,378 292,392" fill="#A8895A"/>
+    <rect x="290" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="302,392 305,378 308,392" fill="#A8895A"/>
+    <rect x="306" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="318,392 321,378 324,392" fill="#A8895A"/>
+    <rect x="322" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="334,392 337,378 340,392" fill="#A8895A"/>
+    <rect x="338" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="350,392 353,378 356,392" fill="#A8895A"/>
+    <rect x="354" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="366,392 369,378 372,392" fill="#A8895A"/>
+    <rect x="370" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <polygon points="382,392 385,378 388,392" fill="#A8895A"/>
+    <rect x="386" y="404" width="4" height="18" rx="2" fill="#8C7350" opacity="0.6"/>
+    <rect x="184" y="250" width="60" height="210" fill="#CDAE7C"/>
+    <rect x="228" y="250" width="16" height="210" fill="#A8895A" opacity="0.55"/>
+    <line x1="192" y1="262" x2="192" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <line x1="201" y1="262" x2="201" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <line x1="210" y1="262" x2="210" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <line x1="219" y1="262" x2="219" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <line x1="228" y1="262" x2="228" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <line x1="237" y1="262" x2="237" y2="440" stroke="#A8895A" stroke-width="1.2" opacity="0.7"/>
+    <rect x="176" y="176" width="76" height="80" fill="#E2C99C"/>
+    <rect x="228" y="176" width="24" height="80" fill="#A8895A" opacity="0.45"/>
+    <circle cx="214" cy="214" r="30" fill="#C9A24A"/>
+    <circle cx="214" cy="214" r="27" fill="#F4EBD8"/>
+    <line x1="214" y1="193" x2="214" y2="189" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="224.5" y1="195.81" x2="226.5" y2="192.35" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="232.19" y1="203.5" x2="235.65" y2="201.5" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="235" y1="214" x2="239" y2="214" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="232.19" y1="224.5" x2="235.65" y2="226.5" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="224.5" y1="232.19" x2="226.5" y2="235.65" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="214" y1="235" x2="214" y2="239" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="203.5" y1="232.19" x2="201.5" y2="235.65" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="195.81" y1="224.5" x2="192.35" y2="226.5" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="193" y1="214" x2="189" y2="214" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="195.81" y1="203.5" x2="192.35" y2="201.5" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="203.5" y1="195.81" x2="201.5" y2="192.35" stroke="#3B3328" stroke-width="1.6"/>
+    <line x1="214" y1="214" x2="204" y2="204" stroke="#2E2820" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="214" y1="214" x2="226" y2="200" stroke="#2E2820" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="214" cy="214" r="2" fill="#2E2820"/>
+    <polygon points="176,176 180,150 184,176" fill="#A8895A"/>
+    <polygon points="244,176 248,150 252,176" fill="#A8895A"/>
+    <rect x="182" y="138" width="64" height="40" fill="#CDAE7C"/>
+    <path d="M192 176 V156 Q197 148 202 156 V176 Z M209 176 V156 Q214 148 219 156 V176 Z M226 176 V156 Q231 148 236 156 V176 Z" fill="#5B4A34"/>
+    <polygon points="178,140 214,66 250,140" fill="#3F4A57"/>
+    <polygon points="214,66 250,140 226,140" fill="#2C3540"/>
+    <polygon points="176,142 180,118 184,142" fill="#A8895A"/>
+    <polygon points="244,142 248,118 252,142" fill="#A8895A"/>
+    <rect x="207" y="88" width="14" height="22" fill="#C9A24A" opacity="0.9"/>
+    <line x1="214" y1="66" x2="214" y2="30" stroke="#3F4A57" stroke-width="3"/>
+    <circle cx="214" cy="40" r="3.4" fill="#C9A24A"/>
+    <rect y="458" width="400" height="42" fill="#566C80"/>
+    <line x1="337.81" y1="466" x2="375.93" y2="466" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="309.29" y1="466" x2="348.63" y2="466" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="144.34" y1="466" x2="159.28" y2="466" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="373.51" y1="475" x2="408.07" y2="475" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="44.55" y1="475" x2="93.07" y2="475" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="325.04" y1="484" x2="343.59" y2="484" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="237.89" y1="484" x2="288.03" y2="484" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="169.1" y1="484" x2="192.86" y2="484" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="78.09" y1="493" x2="123.6" y2="493" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+    <line x1="337.9" y1="493" x2="388.57" y2="493" stroke="#F1E3CC" stroke-width="1.6" stroke-linecap="round" opacity="0.4"/>
+  </g>
+</svg>

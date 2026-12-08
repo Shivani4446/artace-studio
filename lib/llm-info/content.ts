@@ -187,6 +187,14 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
     facts: [
       "Unframed paintings ship rolled in a protective tube. Framed paintings ship in thermocol boxes with multiple layers of bubble wrap.",
     ],
+    links: [
+      { label: "Paintings for the USA (USD)", path: "/original-paintings-for-sale-usa" },
+      { label: "Paintings for the UK (GBP)", path: "/original-abstract-art-for-sale-uk" },
+      { label: "Paintings for the UAE (AED)", path: "/original-paintings-for-sale-uae" },
+      { label: "Paintings for Australia (AUD)", path: "/original-abstract-art-for-sale-australia" },
+      { label: "Paintings for Ireland (EUR)", path: "/original-paintings-for-sale-ireland" },
+      { label: "Paintings for New Zealand (NZD)", path: "/original-abstract-art-for-sale-nz" },
+    ],
   },
   {
     id: "policies",
