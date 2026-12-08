@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none" role="img" aria-label="Monochrome art: half-filled circle with a black brush stroke">
+  <title>Monochrome art: half-filled circle with a black brush stroke</title>
+  <defs>
+  </defs>
+
+  <clipPath id="right-half"><path d="M120 50 A70 70 0 0 1 120 190 Z"/></clipPath>
+  <circle cx="54" cy="58" r="22" fill="#D9D9D6"/>
+  <path d="M120 50 A70 70 0 0 0 120 190 Z" fill="#1C1C1C"/>
+  <g clip-path="url(#right-half)"><path d="M120 54 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 61 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 68 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 75 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 82 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 89 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 96 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 103 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 110 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 117 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 124 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 131 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 138 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 145 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 152 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 159 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 166 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 173 H192" stroke="#1C1C1C" stroke-width="2.4"/><path d="M120 180 H192" stroke="#1C1C1C" stroke-width="2.4"/></g>
+  <circle cx="120" cy="120" r="70" stroke="#1C1C1C" stroke-width="2.4"/>
+  <circle cx="188" cy="54" r="15" fill="#8C8C8C"/>
+  <!-- dry-brush stroke -->
+  <path d="M30 210 C64 194 112 192 150 198 C178 202 196 198 212 190 C206 202 186 212 152 212 C114 211 76 205 36 214 C31 214.5 28 212 30 210 Z" fill="#1C1C1C"/>
+  <path d="M70 205 C100 200 132 201 160 205" stroke="#FCFAF7" stroke-width="0.9" stroke-linecap="round" opacity="0.9"/>
+  <path d="M112 199 C140 199 168 203 196 199" stroke="#FCFAF7" stroke-width="0.7" stroke-linecap="round" opacity="0.8"/>
+  <path d="M48 209 C70 205 84 204 98 204" stroke="#FCFAF7" stroke-width="0.6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M40 226 H112" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="196" cy="226" r="2.4" fill="#1C1C1C"/><circle cx="205" cy="226" r="2.4" fill="#1C1C1C"/><circle cx="214" cy="226" r="2.4" fill="#1C1C1C"/>
+</svg>

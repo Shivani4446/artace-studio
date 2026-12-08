@@ -601,6 +601,8 @@ const buildCollectionCopy = (
       advisoryBody:
         "Unsure which deity, size or placement suits your pooja room or living room? Our complimentary art advisory service helps you shortlist the right piece before you buy.",
       advisoryCta: "Book Your Free Consultation",
+      heroVectorSrc: "/tanjore-collection-vector.svg",
+      heroVectorOnly: true,
     };
   }
 
@@ -663,6 +665,8 @@ const buildCollectionCopy = (
       advisoryBody:
         "Unsure whether to go bold or subtle, or which size suits your wall? Our complimentary art advisory service helps you refine palette, scale and placement before you commit.",
       advisoryCta: "Book Your Free Design Consultation",
+      heroVectorSrc: "/modern-contemporary-collection-vector.svg",
+      heroVectorOnly: true,
     };
   }
 
@@ -725,6 +729,8 @@ const buildCollectionCopy = (
       advisoryBody:
         "Unsure which size, orientation or level of contrast suits your room? Our complimentary art advisory service helps you shortlist before you buy.",
       advisoryCta: "Book Your Free Design Consultation",
+      heroVectorSrc: "/monochrome-collection-vector.svg",
+      heroVectorOnly: true,
     };
   }
 
@@ -787,6 +793,8 @@ const buildCollectionCopy = (
       advisoryBody:
         "Unsure which palette or size suits your room? Our complimentary art advisory service helps you match tones and scale before you commit.",
       advisoryCta: "Book Your Free Design Consultation",
+      heroVectorSrc: "/minimal-aesthetic-collection-vector.svg",
+      heroVectorOnly: true,
     };
   }
 
@@ -1137,6 +1145,10 @@ const CollectionLandingPage = async ({
     "abstract-paintings",
     "landscapes-cityscapes-paintings",
     "madhubani-art",
+    "tanjore-paintings",
+    "modern-contemporary-paintings",
+    "monochrome-paintings",
+    "minimal-aesthetic-paintings",
   ].includes(categorySlug);
   const baseCollectionName = toBaseCollectionName(categoryName) || categoryName;
   const collectionHeadline = getCollectionHeadline(categoryName);
