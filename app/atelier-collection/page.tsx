@@ -6,19 +6,17 @@ import Reveal from "@/components/atelier/collection/Reveal";
 import PrivateViewingForm from "@/components/atelier/collection/PrivateViewingForm";
 import EnquireButton from "@/components/atelier/collection/EnquireButton";
 import { ATELIER_PRICE_FLOOR_INR } from "@/lib/atelier";
-import {
-  ATELIER_REVALIDATE_SECONDS,
-  getAtelierPieces,
-  toRoman,
-  type AtelierPiece,
-} from "@/lib/atelier/collection";
+import { getAtelierPieces, toRoman, type AtelierPiece } from "@/lib/atelier/collection";
 import { getExchangeRates } from "@/lib/currency/rates";
 import { formatConvertedPrice } from "@/lib/currency/convert";
 import { CURRENCY_COOKIE_NAME, parseCurrencyCode } from "@/lib/currency/cookie";
 import { buildSiteUrl, toAbsoluteImageUrl } from "@/lib/site";
 
 export const runtime = "edge";
-export const revalidate = ATELIER_REVALIDATE_SECONDS;
+// Must be a literal: Next.js reads segment config statically at build time,
+// so an imported constant fails the build. Keep in step with
+// ATELIER_REVALIDATE_SECONDS in lib/atelier/collection.ts.
+export const revalidate = 300;
 
 const PAGE_PATH = "/atelier-collection";
 const TITLE = "The Atelier | One-of-One Original Paintings | Artace Studio";
@@ -337,7 +335,7 @@ const AtelierCollectionPage = async () => {
         {lead?.images[0] && (
           // The work sits in the right of the frame (full-bleed behind a
           // heavier fade on mobile) so the title never covers its subject.
-          <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden md:w-[64%] md:[mask-image:linear-gradient(to_right,transparent_0%,#000_28%)]">
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden md:w-[64%] md:mask-[linear-gradient(to_right,transparent_0%,#000_28%)]">
             <Image
               src={lead.images[0].src}
               alt=""
