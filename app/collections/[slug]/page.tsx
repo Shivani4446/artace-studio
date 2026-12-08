@@ -10,6 +10,8 @@ import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
 import { decodeHtmlEntities } from "@/utils/text";
 import { hasSamoraTag } from "@/lib/samora/products";
 import { parsePrice } from "@/lib/currency/parse-price";
+import { COLLECTION_CONTENT } from "@/lib/collections/content";
+import CollectionComingSoon from "@/components/collections/CollectionComingSoon";
 export const runtime = 'edge';
 // Product and category data is shared across collection visitors. A five-minute
 // cache avoids repeatedly asking WooCommerce for the same catalog.
@@ -279,7 +281,14 @@ const formatPriceStat = (
   }
 };
 
-const getCategoryDescription = (categoryName: string, productCount: number) => {
+const getCategoryDescription = (
+  categoryName: string,
+  productCount: number,
+  categorySlug?: string
+) => {
+  const content = categorySlug ? COLLECTION_CONTENT[categorySlug] : undefined;
+  if (content) return content.intro(productCount);
+
   const baseName = categoryName
     .replace(/\bcollection\b/gi, "")
     .replace(/\bpaintings?\b/gi, "")
@@ -299,7 +308,10 @@ const toReadableCollectionName = (value: string) =>
     .replace(/\s{2,}/g, " ")
     .trim();
 
-const getCollectionFaqs = (categoryName: string): FAQItem[] => {
+const getCollectionFaqs = (categoryName: string, categorySlug?: string): FAQItem[] => {
+  const content = categorySlug ? COLLECTION_CONTENT[categorySlug] : undefined;
+  if (content) return content.faqs;
+
   const readableCollectionName = toReadableCollectionName(categoryName);
   const shortName = readableCollectionName.replace(/\bpaintings?\b/gi, "").trim();
   const lowerName = shortName.toLowerCase() || "collection";
@@ -398,12 +410,18 @@ export async function generateMetadata({ params }: CollectionPageProps) {
   const decodedSlug = decodeURIComponent(slug);
   const categories = await fetchCategories();
   const matchedCategory = categories?.find((category) => category.slug === decodedSlug);
+  const content = COLLECTION_CONTENT[decodedSlug];
   const readableName = decodeHtmlEntities(
     matchedCategory?.name ||
+      content?.name ||
       decodedSlug.replace(/-/g, " ").replace(/\b\w/g, (character) => character.toUpperCase())
   );
   const imageUrl = toAbsoluteImageUrl(matchedCategory?.image?.src);
-  const seoOverride = COLLECTION_SEO_OVERRIDES[decodedSlug];
+  const seoOverride =
+    COLLECTION_SEO_OVERRIDES[decodedSlug] ??
+    (content
+      ? { title: content.title, description: content.metaDescription, keywords: content.keywords }
+      : undefined);
   const title =
     seoOverride?.title || `${readableName} Online in India | Handmade Canvas Art | Artace Studio`;
   const description =
@@ -414,6 +432,12 @@ export async function generateMetadata({ params }: CollectionPageProps) {
     title,
     description,
     keywords: seoOverride?.keywords,
+    // The categories list only includes categories with products, so a
+    // curated collection missing from it is still being filled: keep it out
+    // of search results until it has paintings.
+    ...(content && categories && !matchedCategory
+      ? { robots: { index: false, follow: true } }
+      : {}),
     alternates: {
       canonical: `/collections/${decodedSlug}`,
     },
@@ -458,8 +482,35 @@ const CollectionPage = async ({ params }: CollectionPageProps) => {
   }
 
   const matchedCategory = categories.find((category) => category.slug === decodedSlug);
+  const curatedContent = COLLECTION_CONTENT[decodedSlug];
+
+  // A curated collection that has no paintings assigned yet shows a short
+  // "being curated" page (noindex, see generateMetadata) rather than a 404,
+  // so menu links work while the category is filled in WooCommerce.
+  const renderComingSoon = () => {
+    if (!curatedContent) notFound();
+    const relatedCollections: CollectionSuggestionCard[] = curatedContent.related
+      .map((relatedSlug) => categories.find((category) => category.slug === relatedSlug))
+      .filter((category): category is WooStoreCategory => Boolean(category))
+      .map((category) => ({
+        slug: category.slug,
+        name: decodeHtmlEntities(category.name),
+        image: category.image?.src || FALLBACK_PRODUCT_IMAGE,
+        imageAlt: decodeHtmlEntities(category.image?.alt || category.image?.name || category.name),
+        productCount: category.count,
+      }));
+    return (
+      <CollectionComingSoon
+        name={curatedContent.name}
+        categorySlug={decodedSlug}
+        intro={curatedContent.metaDescription}
+        related={relatedCollections}
+      />
+    );
+  };
+
   if (!matchedCategory) {
-    notFound();
+    return renderComingSoon();
   }
 
   const allProducts = await fetchProductsForCategory(matchedCategory.id);
@@ -482,7 +533,7 @@ const CollectionPage = async ({ params }: CollectionPageProps) => {
   );
 
   if (matchedProducts.length === 0) {
-    notFound();
+    return renderComingSoon();
   }
 
   const sortedProducts = sortProductsForFeature(matchedProducts);
@@ -529,7 +580,7 @@ const CollectionPage = async ({ params }: CollectionPageProps) => {
       productCount: category.count,
     }));
 
-  const faqItems = getCollectionFaqs(matchedCategory.name);
+  const faqItems = getCollectionFaqs(matchedCategory.name, decodedSlug);
   const collectionUrl = buildSiteUrl(`/collections/${decodedSlug}`);
   const collectionSchema = {
     "@context": "https://schema.org",
@@ -539,7 +590,7 @@ const CollectionPage = async ({ params }: CollectionPageProps) => {
         "@id": `${collectionUrl}#webpage`,
         url: collectionUrl,
         name: `${decodeHtmlEntities(matchedCategory.name)} | Artace Studio`,
-        description: getCategoryDescription(matchedCategory.name, productCards.length),
+        description: getCategoryDescription(matchedCategory.name, productCards.length, decodedSlug),
         isPartOf: {
           "@id": `${buildSiteUrl("/")}#website`,
         },
@@ -581,7 +632,7 @@ const CollectionPage = async ({ params }: CollectionPageProps) => {
       <CollectionLandingPage
         categoryName={decodeHtmlEntities(matchedCategory.name)}
         categorySlug={decodedSlug}
-        description={getCategoryDescription(matchedCategory.name, productCards.length)}
+        description={getCategoryDescription(matchedCategory.name, productCards.length, decodedSlug)}
         heroImage={heroImage}
         heroImageAlt={heroImageAlt}
         topProducts={topProducts}

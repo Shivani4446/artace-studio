@@ -22,6 +22,10 @@ const COLLECTION_LINK_ITEMS: CollectionLinkItem[] = [
     categorySlug: "landscapes-cityscapes-paintings",
   },
   { name: "Madhubani Art", categorySlug: "madhubani-art" },
+  { name: "Tanjore Art", categorySlug: "tanjore-paintings" },
+  { name: "Modern & Contemporary", categorySlug: "modern-contemporary-paintings" },
+  { name: "Monochrome", categorySlug: "monochrome-paintings" },
+  { name: "Minimal Aesthetic", categorySlug: "minimal-aesthetic-paintings" },
 ];
 
 const COLLECTION_THEME_MAP: Record<string, CollectionTheme> = {
@@ -80,6 +84,34 @@ const COLLECTION_THEME_MAP: Record<string, CollectionTheme> = {
     accentStrong: "#4B1F17",
     panel: "#FBF0DF",
     vector: ["#9F3F24", "#2F6B52", "#F0D4A7"],
+  },
+  "tanjore-paintings": {
+    accent: "#9A2E1F",
+    accentSoft: "#F1D9A0",
+    accentStrong: "#4A140D",
+    panel: "#FBF1DE",
+    vector: ["#9A2E1F", "#C9A227", "#F1D9A0"],
+  },
+  "modern-contemporary-paintings": {
+    accent: "#2F6F6A",
+    accentSoft: "#CFE5E2",
+    accentStrong: "#163834",
+    panel: "#EEF6F5",
+    vector: ["#2F6F6A", "#E0A458", "#E3F0EE"],
+  },
+  "monochrome-paintings": {
+    accent: "#3A3A3A",
+    accentSoft: "#E2E2E2",
+    accentStrong: "#111111",
+    panel: "#F4F4F2",
+    vector: ["#1F1F1F", "#8C8C8C", "#E8E8E6"],
+  },
+  "minimal-aesthetic-paintings": {
+    accent: "#8A7A66",
+    accentSoft: "#ECE4D8",
+    accentStrong: "#3F362B",
+    panel: "#F8F5F0",
+    vector: ["#8A7A66", "#CDBFAC", "#F3EEE6"],
   },
 };
 

@@ -539,6 +539,257 @@ const buildCollectionCopy = (
     };
   }
 
+  // The four collections below use editorial "notes" rather than customer
+  // testimonials until real reviews for them exist.
+  if (categorySlug === "tanjore-paintings") {
+    return {
+      ...fallback,
+      heroEyebrow: "Classical South Indian Art",
+      heroTitle: "Tanjore Paintings: Handmade Thanjavur Art for Your Home",
+      heroBody:
+        "Bring home the richness of Thanjavur's devotional painting tradition. Deep jewel tones, ornate borders and gold detailing, made by hand for pooja rooms, living rooms and gifts that carry meaning.",
+      heroCta: "Commission Your Tanjore Painting",
+      heroSecondaryCta: "Explore Tanjore Art",
+      overviewTitle: "Devotion, Gold and Colour in One Frame.",
+      overviewBody:
+        "Tanjore painting grew in the temple town of Thanjavur and is known for its flat, saturated colours, decorative borders and luminous gold work around deities such as Krishna, Ganesha, Lakshmi and Balaji. This collection brings that heritage into handmade wall art for today's homes: a centrepiece for the pooja room, a warm focal point for a festive living room, or a gift meant to be kept for generations.",
+      featuredHeading: "Shop Best Tanjore Paintings",
+      featuredBody: "Handmade devotional art with custom sizing support",
+      galleryTitle: "The Tanjore Gallery: Deities, Gold and Heritage",
+      galleryBody:
+        "Browse handmade Tanjore art for pooja rooms, living rooms, entryways and gifting. Choose a ready piece, or use one as the starting point for a custom commission.",
+      editorialTitle: "Beyond the Canvas: What Makes Tanjore Art Special",
+      editorialIntro: "Here is what sets Tanjore painting apart, and why collectors keep coming back to it:",
+      editorialItems: [
+        {
+          title: "A Royal, Temple-Born Tradition",
+          body: "Tanjore painting flourished under the Maratha rulers of Thanjavur and drew on temple art. Its central deity, framed by arches, curtains and ornament, gives every piece a sense of ceremony.",
+        },
+        {
+          title: "Colour and Gold That Glow",
+          body: "Rich reds, greens and blues sit beside gold detailing that catches the light from lamps and diyas, so the painting changes through the day and comes alive during pujas and festivals.",
+        },
+        {
+          title: "Handmade, Never Printed",
+          body: "Every piece is made by hand. Each product page lists the exact materials, size and finish, so you know precisely what you are bringing home.",
+        },
+        {
+          title: "How to Place It",
+          body: "Hang a Tanjore painting at eye level in the pooja room or on a calm living-room wall, away from direct sunlight and damp, so the colours and gold detailing stay vivid for years.",
+        },
+      ],
+      testimonialTitle: "Why Tanjore Art Works Beautifully at Home",
+      testimonialItems: [
+        {
+          quote:
+            "A single Tanjore painting can anchor an entire pooja room. Keep the surrounding wall simple so the gold detailing and colour carry the space.",
+          name: "Collection Note",
+          location: "Artace Studio",
+        },
+        {
+          quote:
+            "In modern living rooms, pair Tanjore art with warm wood, brass and neutral upholstery. The contrast makes the painting feel like a treasured heirloom rather than decor.",
+          name: "Styling Note",
+          location: "Artace Studio",
+        },
+      ],
+      urgencyTitle: "Found a Tanjore painting that feels right?",
+      urgencyBody:
+        "Choose an original piece from the collection, or commission a Tanjore painting with the deity, size and palette designed around your home.",
+      urgencyCta: "Order Your Tanjore Painting Today",
+      advisoryTitle: "Need Help Choosing the Right Tanjore Piece?",
+      advisoryBody:
+        "Unsure which deity, size or placement suits your pooja room or living room? Our complimentary art advisory service helps you shortlist the right piece before you buy.",
+      advisoryCta: "Book Your Free Consultation",
+    };
+  }
+
+  if (categorySlug === "modern-contemporary-paintings") {
+    return {
+      ...fallback,
+      heroEyebrow: "Art for How You Live Now",
+      heroTitle: "Modern & Contemporary Paintings, Handmade on Canvas",
+      heroBody:
+        "Bold colour, layered texture and fresh takes on Indian themes. Original handmade canvases for living rooms, workspaces and statement walls that need a current, design-led feel.",
+      heroCta: "Commission a Modern Painting",
+      heroSecondaryCta: "Explore the Collection",
+      overviewTitle: "Original Art With a Current Point of View.",
+      overviewBody:
+        "Modern and contemporary art is about energy and point of view: abstract forms, expressive colour, unexpected compositions and familiar subjects seen in a new way. This collection gathers handmade canvases that bring that energy into Indian homes and offices, with real brushwork and texture that a print cannot copy.",
+      featuredHeading: "Shop Best Modern & Contemporary Paintings",
+      galleryTitle: "The Modern Gallery: Colour, Texture and Form",
+      galleryBody:
+        "Browse handmade modern and contemporary canvases, from abstract florals to reimagined devotional subjects. Choose a ready piece, or commission one in your size and palette.",
+      editorialTitle: "Beyond the Canvas: Choosing Modern Art That Lasts",
+      editorialIntro: "A few things to look for when you choose a modern or contemporary piece:",
+      editorialItems: [
+        {
+          title: "Start With the Feeling",
+          body: "Decide what the room should feel like: energetic, calm, warm or dramatic. Colour and composition do most of that work, so shortlist by mood before subject.",
+        },
+        {
+          title: "Texture You Can See",
+          body: "Handmade modern paintings carry visible brushwork, palette-knife marks and layered paint. That surface catches light differently through the day and is what separates original art from a print.",
+        },
+        {
+          title: "Scale Matters",
+          body: "Modern work usually looks best a little bigger than you expect. As a guide, aim for a canvas about two-thirds the width of the sofa, bed or console below it.",
+        },
+        {
+          title: "Made to Your Brief",
+          body: "Like a piece but need it larger, smaller or in a different palette? Share your wall size and room colours and we can guide a custom version.",
+        },
+      ],
+      testimonialTitle: "How to Style Modern Art at Home",
+      testimonialItems: [
+        {
+          quote:
+            "One bold modern canvas on a clean wall makes a stronger statement than several small pieces. Let it be the loudest thing in the room.",
+          name: "Collection Note",
+          location: "Artace Studio",
+        },
+        {
+          quote:
+            "Pull one colour from the painting into a cushion, rug or vase. It ties the art to the room without making the space feel matched.",
+          name: "Styling Note",
+          location: "Artace Studio",
+        },
+      ],
+      urgencyTitle: "See a modern piece you love?",
+      urgencyBody:
+        "Secure an original handmade canvas today, or let it inspire a custom commission in your size and palette.",
+      urgencyCta: "Order Your Modern Painting Today",
+      advisoryTitle: "Find the Right Modern Piece for Your Space",
+      advisoryBody:
+        "Unsure whether to go bold or subtle, or which size suits your wall? Our complimentary art advisory service helps you refine palette, scale and placement before you commit.",
+      advisoryCta: "Book Your Free Design Consultation",
+    };
+  }
+
+  if (categorySlug === "monochrome-paintings") {
+    return {
+      ...fallback,
+      heroEyebrow: "Black, White and Everything Between",
+      heroTitle: "Monochrome Paintings: Handmade Black & White Canvas Art",
+      heroBody:
+        "Strong contrast, confident line and rich texture in black, white and single-tone palettes. Original handmade canvases that suit almost any interior.",
+      heroCta: "Commission a Monochrome Painting",
+      heroSecondaryCta: "Explore Monochrome Art",
+      overviewTitle: "When Colour Steps Back, Form Takes Over.",
+      overviewBody:
+        "Monochrome art strips a painting down to tone, line and surface. Without colour competing for attention, every brushstroke and texture becomes visible. These handmade canvases bring a calm, graphic focus to modern living rooms, bedrooms and offices, and they sit comfortably with almost any wall colour or furniture.",
+      featuredHeading: "Shop Best Monochrome Paintings",
+      galleryTitle: "The Monochrome Gallery: Contrast, Line and Texture",
+      galleryBody:
+        "Browse handmade black-and-white and single-tone canvases. Choose a ready piece, or commission one in your size and orientation.",
+      editorialTitle: "Beyond the Canvas: The Power of a Limited Palette",
+      editorialIntro: "Why monochrome art works in so many rooms:",
+      editorialItems: [
+        {
+          title: "It Goes With Everything",
+          body: "A black-and-white painting never clashes with your sofa, curtains or wall colour, which makes it one of the safest and most versatile choices for any room.",
+        },
+        {
+          title: "Texture Becomes the Colour",
+          body: "With a single tone, the eye notices raised paint, brush direction and layered surfaces. Handmade monochrome work rewards a closer look in a way prints cannot.",
+        },
+        {
+          title: "Timeless, Not Trendy",
+          body: "Monochrome art has stayed relevant through decades of changing interiors. It suits minimal, modern, industrial and classic rooms alike.",
+        },
+        {
+          title: "How to Style It",
+          body: "Hang a large monochrome canvas above a sofa or bed for a gallery feel, or pair two pieces side by side. A light wall makes it crisp; a dark wall makes it moody.",
+        },
+      ],
+      testimonialTitle: "Styling Monochrome Art",
+      testimonialItems: [
+        {
+          quote:
+            "Monochrome pieces are the easiest art to move between rooms or homes. They adapt to whatever colours surround them.",
+          name: "Collection Note",
+          location: "Artace Studio",
+        },
+        {
+          quote:
+            "Add warmth around black-and-white art with wood, brass or plants, so the room feels inviting rather than stark.",
+          name: "Styling Note",
+          location: "Artace Studio",
+        },
+      ],
+      urgencyTitle: "Found a monochrome piece that fits?",
+      urgencyBody:
+        "Secure an original handmade canvas today, or commission a monochrome painting in your size and orientation.",
+      urgencyCta: "Order Your Monochrome Painting Today",
+      advisoryTitle: "Need Help Choosing Monochrome Art?",
+      advisoryBody:
+        "Unsure which size, orientation or level of contrast suits your room? Our complimentary art advisory service helps you shortlist before you buy.",
+      advisoryCta: "Book Your Free Design Consultation",
+    };
+  }
+
+  if (categorySlug === "minimal-aesthetic-paintings") {
+    return {
+      ...fallback,
+      heroEyebrow: "Less, Done Well",
+      heroTitle: "Minimal Aesthetic Paintings for Calm, Modern Spaces",
+      heroBody:
+        "Soft palettes, clean lines and generous negative space. Handmade minimalist canvases that bring quiet focus to bedrooms, workspaces and modern homes.",
+      heroCta: "Commission a Minimal Painting",
+      heroSecondaryCta: "Explore Minimal Art",
+      overviewTitle: "Quiet Art for Rooms That Breathe.",
+      overviewBody:
+        "Minimal aesthetic art pares a painting back to what matters: a few shapes, a restrained palette and space to rest the eye. These handmade canvases suit Japandi, Scandinavian and modern Indian interiors, and they bring calm without leaving the wall feeling empty. Real brushwork keeps even the simplest composition warm and alive.",
+      featuredHeading: "Shop Best Minimal Aesthetic Paintings",
+      galleryTitle: "The Minimal Gallery: Space, Line and Soft Colour",
+      galleryBody:
+        "Browse handmade minimalist canvases in neutral and muted palettes. Choose a ready piece, or commission one to match your walls and furniture.",
+      editorialTitle: "Beyond the Canvas: Getting Minimal Art Right",
+      editorialIntro: "A few principles for choosing and placing minimal art:",
+      editorialItems: [
+        {
+          title: "Negative Space Is the Point",
+          body: "The empty areas of a minimal painting are as deliberate as the marks. Give the canvas room on the wall too, so the calm carries into the space around it.",
+        },
+        {
+          title: "Handmade Keeps It Warm",
+          body: "Simple compositions can feel cold as prints. Painted by hand, subtle texture and brush marks keep minimal art soft and human.",
+        },
+        {
+          title: "Match the Palette to the Room",
+          body: "Choose tones that echo your walls, wood and textiles: beige, sand, sage, clay or soft grey. The painting should feel like part of the room, not a separate object.",
+        },
+        {
+          title: "One Large or a Considered Set",
+          body: "A single large canvas is the most minimal choice. For a set, keep the palette consistent across two or three pieces and space them evenly.",
+        },
+      ],
+      testimonialTitle: "Styling Minimal Art",
+      testimonialItems: [
+        {
+          quote:
+            "Minimal art works best when the wall around it is uncluttered. Remove one or two objects nearby and let the painting set the tone.",
+          name: "Collection Note",
+          location: "Artace Studio",
+        },
+        {
+          quote:
+            "In bedrooms, hang a soft-toned minimal canvas above the headboard. It is the last thing you see at night and the first in the morning, so keep it calm.",
+          name: "Styling Note",
+          location: "Artace Studio",
+        },
+      ],
+      urgencyTitle: "See a minimal piece you love?",
+      urgencyBody:
+        "Secure an original handmade canvas today, or commission a minimal painting in your size and palette.",
+      urgencyCta: "Order Your Minimal Painting Today",
+      advisoryTitle: "Need Help Choosing Minimal Art?",
+      advisoryBody:
+        "Unsure which palette or size suits your room? Our complimentary art advisory service helps you match tones and scale before you commit.",
+      advisoryCta: "Book Your Free Design Consultation",
+    };
+  }
+
   if (categorySlug === "vastu-paintings") {
     return {
       ...fallback,
