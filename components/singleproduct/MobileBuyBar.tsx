@@ -50,7 +50,7 @@ export default function MobileBuyBar({
     <div
       data-mobile-buybar={shown ? "shown" : "hidden"}
       aria-hidden={!shown}
-      className={`fixed inset-x-0 bottom-0 z-[64] border-t border-black/[0.07] bg-white/[0.94] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-transform duration-300 ease-out md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-[64] border-t border-black/[0.07] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-out md:hidden ${
         shown ? "translate-y-0" : "pointer-events-none translate-y-full"
       }`}
     >

@@ -94,7 +94,7 @@ export default function MobileTabBar() {
     <nav
       data-mobile-tabbar
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-[65] border-t border-black/[0.06] bg-white/[0.92] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-[65] border-t border-black/[0.06] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto flex h-[62px] max-w-[520px] items-stretch justify-around px-1">
         {tabs.map((tab) => {

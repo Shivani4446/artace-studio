@@ -308,7 +308,7 @@ export default function CartPageClient() {
 
       {/* Phones: the total and the next step stay pinned above the tab bar. */}
       <div className="h-[76px] lg:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-[var(--app-bottom-offset)] z-[64] border-t border-black/[0.07] bg-white/[0.94] px-4 py-3 shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.2)] backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-[var(--app-bottom-offset)] z-[64] border-t border-black/[0.07] bg-white px-4 py-3 shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.2)] lg:hidden">
         <div className="mx-auto flex max-w-[640px] items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[12px] text-[#6b6358]">Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</p>

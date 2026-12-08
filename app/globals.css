@@ -953,3 +953,24 @@ label {
     transform: none;
   }
 }
+
+/* Page-level sticky bars that ride just under the site header (see
+   usePublishHeaderState in components/chrome/SiteChrome.tsx). Only the
+   offset flips when the header hides, so it costs one layout per toggle,
+   not one per scrolled frame. */
+.app-below-header {
+  top: var(--app-header-h, 0px);
+  transition: top 0.3s ease-out;
+}
+html[data-header-hidden] .app-below-header {
+  top: 0;
+}
+
+/* Google's Merchant badge ignores its position option on phones and sits
+   invisibly over the tab bar's Account button. layout.tsx doesn't start it
+   on phones; this covers a resize from desktop width. */
+@media (max-width: 767px) {
+  #google-merchantwidget-iframe-wrapper {
+    display: none !important;
+  }
+}

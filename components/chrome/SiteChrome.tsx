@@ -57,25 +57,32 @@ const useHideOnScroll = (enabled: boolean) => {
 };
 
 /**
- * Publishes --app-sticky-top: the height of the visible sticky header (0
- * while it's slid away). Page-level sticky bars (the shop's filter/sort
- * row) sit at that offset so they ride just under the header.
+ * Lets page-level sticky bars (the shop's filter/sort row, class
+ * .app-below-header in globals.css) ride just under the header: publishes
+ * its height as --app-header-h (only when the height changes) and flags
+ * <html data-header-hidden> while it's slid away.
  */
-const usePublishStickyTop = (header: React.RefObject<HTMLDivElement | null>, hidden: boolean) => {
+const usePublishHeaderState = (header: React.RefObject<HTMLDivElement | null>, hidden: boolean) => {
   useEffect(() => {
     const element = header.current;
     if (!element) return;
     const root = document.documentElement;
+    let last = -1;
     const publish = () => {
       const height = element.offsetHeight;
-      root.style.setProperty("--app-sticky-top", hidden ? "0px" : `${height}px`);
-      root.style.setProperty("--app-header-top", hidden ? `-${height + 1}px` : "0px");
+      if (height === last) return;
+      last = height;
+      root.style.setProperty("--app-header-h", `${height}px`);
     };
     publish();
     const observer = new ResizeObserver(publish);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [header, hidden]);
+  }, [header]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-header-hidden", hidden);
+  }, [hidden]);
 };
 
 /**
@@ -103,7 +110,7 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
   const isAtelier = pathname === "/atelier-collection";
   const headerHidden = useHideOnScroll(!isSamora);
   const headerRef = useRef<HTMLDivElement>(null);
-  usePublishStickyTop(headerRef, headerHidden);
+  usePublishHeaderState(headerRef, headerHidden);
   const showTabBar = !hidesMobileTabBar(pathname ?? "/");
 
   if (isSamora) {
@@ -125,12 +132,12 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
       </a>
       {!isAtelier && <PromotionModal />}
       <ProductImageProtection />
-      {/* Hidden by moving its sticky offset above the screen rather than
-          with a transform: a transform would turn this box into the
-          containing block for the fixed mini-cart drawer inside the navbar. */}
+      {/* Slides away with a transform (GPU only, no relayout while
+          scrolling). Nothing fixed may live inside it: the navbar portals
+          its mini-cart drawer to <body> for that reason. */}
       <div
         ref={headerRef}
-        className="sticky top-[var(--app-header-top,0px)] z-[60] transition-[top] duration-300 ease-out"
+        className={`sticky top-0 z-[60] transition-transform duration-300 ease-out ${headerHidden ? "max-md:-translate-y-full" : ""}`}
         data-site-header
         data-hidden={headerHidden ? "true" : undefined}
       >

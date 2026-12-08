@@ -150,6 +150,12 @@ export default function RootLayout({
             __html: `
               (function () {
                 function startMerchantWidget() {
+                  // Phones: Google pins the badge bottom-right whatever
+                  // position says, as an invisible max-z-index box over the
+                  // tab bar's Account button. Desktop only.
+                  if (window.matchMedia('(max-width: 767px)').matches) {
+                    return;
+                  }
                   if (
                     typeof window.merchantwidget === 'undefined' ||
                     typeof window.merchantwidget.start !== 'function'

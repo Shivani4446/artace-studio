@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ARTIST_DASHBOARD_LINKS } from "@/lib/artists/dashboard";
 import Image from "next/image";
@@ -267,6 +268,11 @@ const DesktopNavArrow = ({ isOpen }: { isOpen: boolean }) => (
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMiniCartOpen, setIsMiniCartOpen] = useState(false);
+  // The drawer is portalled to <body>: the sticky header it lives in slides
+  // away on phones with a transform, and a transformed ancestor would pin a
+  // fixed drawer to the header instead of the screen.
+  const [drawerHost, setDrawerHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setDrawerHost(document.body), []);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<DesktopMenuId | null>(null);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [expandedMobileMenus, setExpandedMobileMenus] = useState<Record<string, boolean>>(
@@ -1452,6 +1458,7 @@ const Navbar = () => {
         )}
       </nav>
 
+      {drawerHost && createPortal(
       <div
         className={`fixed inset-0 z-[70] overflow-hidden transition-[opacity,visibility] duration-300 ease-out ${
           isMiniCartOpen
@@ -1592,7 +1599,9 @@ const Navbar = () => {
             </div>
           </div>
         </aside>
-      </div>
+      </div>,
+      drawerHost
+      )}
     </>
   );
 };
