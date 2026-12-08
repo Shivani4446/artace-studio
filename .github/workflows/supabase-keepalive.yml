@@ -1,0 +1,43 @@
+name: Supabase keep-alive
+
+# Supabase's free plan pauses a project after 7 days without database
+# activity, which would break every form on the site (enquiries, custom
+# orders, affiliates, rewards...). This reads one row from the `keepalive`
+# table (supabase/keepalive.sql) every 3 days so there is always recent
+# activity. If the request fails, the run fails and GitHub emails the repo
+# owner, so a broken key or an already-paused project doesn't go unnoticed.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_URL       e.g. https://<project-ref>.supabase.co
+#   SUPABASE_ANON_KEY  the project's public anon key
+on:
+  schedule:
+    # 06:00 UTC on every 3rd day of the month. The longest gap (31st -> 1st,
+    # or 28th -> 1st in February) is still well under 7 days. GitHub may
+    # start scheduled runs late, but not by days.
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY repository secrets are required."
+            exit 1
+          fi
+          body=$(curl --fail-with-body --silent --show-error --retry 3 --retry-delay 20 \
+            "${SUPABASE_URL%/}/rest/v1/keepalive?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Response: $body"
+          if [ "$body" != '[{"id":1}]' ]; then
+            echo "::error::Unexpected response. Has supabase/keepalive.sql been run in the SQL Editor?"
+            exit 1
+          fi
