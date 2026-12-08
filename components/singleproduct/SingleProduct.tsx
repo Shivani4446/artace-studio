@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Aperture,
   ArrowRight,
@@ -39,6 +40,8 @@ import WhyArtaceStudio from "@/components/shared/WhyArtaceStudio";
 import { parseSizeDimensions, inferSizeUnit } from "@/utils/product-size";
 import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 import ViewInYourRoomModal from "@/components/room-preview/ViewInYourRoomModal";
+import MobileSwipeGallery from "@/components/singleproduct/MobileSwipeGallery";
+import MobileBuyBar from "@/components/singleproduct/MobileBuyBar";
 
 const FALLBACK_PRODUCT_IMAGE = "/images/product-ship.png";
 // Artace Studio's real Trustpilot rating, shown on photography product
@@ -818,6 +821,8 @@ const SingleProduct = ({
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isDescriptionTruncatable, setIsDescriptionTruncatable] = useState(false);
   const descriptionRef = React.useRef<HTMLParagraphElement>(null);
+  const ctaRowRef = React.useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const tabsRef = React.useRef<HTMLDivElement>(null);
   const scrollToReviewsTab = () => {
     setActiveInfoTab("Reviews");
@@ -1327,12 +1332,11 @@ const SingleProduct = ({
       },
       quantity
     );
+  };
 
-    setToastState({
-      message: "Added to bag",
-      linkHref: "/cart",
-      linkLabel: "View bag",
-    });
+  const handleBuyNow = () => {
+    handleAddToCart();
+    router.push("/checkout");
   };
 
   const handleAddToWishlist = () => {
@@ -1469,11 +1473,6 @@ const SingleProduct = ({
       1
     );
 
-    setToastState({
-      message: "Added to bag",
-      linkHref: "/cart",
-      linkLabel: "View bag",
-    });
     setIsCustomSizeModalOpen(false);
   };
 
@@ -1497,11 +1496,6 @@ const SingleProduct = ({
     );
 
     setIsPrintModalOpen(false);
-    setToastState({
-      message: "Print added to bag",
-      linkHref: "/cart",
-      linkLabel: "View bag",
-    });
   };
 
   const renderActiveTabContent = () => {
@@ -1870,16 +1864,33 @@ const SingleProduct = ({
 
   return (
     <main className={`bg-[#f4f2ee] text-[#1f1f1f] ${className}`}>
-      <section className="px-4 py-6 sm:px-6 md:px-12 md:py-10 lg:px-24">
+      <section className="px-4 pb-6 pt-0 sm:px-6 sm:pt-6 md:px-12 md:py-10 lg:px-24">
         <div className="mx-auto max-w-[1440px]">
-          <p className="text-[13px] leading-6 text-[#6d6962] sm:text-[16px] sm:leading-normal">
+          <p className="hidden text-[13px] leading-6 text-[#6d6962] sm:block sm:text-[16px] sm:leading-normal">
             Shop / Canvas Collection / {product.categories[0]?.name ?? "Bestseller"} / {stripHtml(product.name)}
           </p>
 
-          <div className="mt-8 grid gap-y-8 md:mt-[50px] md:gap-y-10 lg:grid-cols-[500px_minmax(0,1fr)] lg:gap-x-[60px]">
+          <div className="grid gap-y-6 sm:mt-8 md:mt-[50px] md:gap-y-10 lg:grid-cols-[500px_minmax(0,1fr)] lg:gap-x-[60px]">
             <div>
               <div className="mx-auto max-w-[500px] lg:mx-0">
-                <div className="relative overflow-hidden rounded-[12px] bg-[#e8e5df]">
+                <div className="md:hidden">
+                  <MobileSwipeGallery
+                    images={
+                      product.images.length > 0
+                        ? product.images
+                        : [{ id: -1, src: FALLBACK_PRODUCT_IMAGE, alt: stripHtml(product.name) }]
+                    }
+                    alt={generateProductImageAlt(
+                      product.name,
+                      product.categories[0]?.name,
+                      product.attributes
+                    )}
+                    activeIndex={activeImageIndex}
+                    onIndexChange={setActiveImageIndex}
+                    onImageTap={isPhotography || isAtelier ? () => setIsImageLightboxOpen(true) : undefined}
+                  />
+                </div>
+                <div className="relative hidden overflow-hidden rounded-[12px] bg-[#e8e5df] md:block">
                   {isPhotography || isAtelier ? (
                     <button
                       type="button"
@@ -1920,7 +1931,7 @@ const SingleProduct = ({
                   )}
                 </div>
 
-                <div className="mt-4 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-4 hidden gap-3 overflow-x-auto pb-2 md:flex [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   {product.images.map((image, index) => (
                     <button
                       key={image.id}
@@ -2217,7 +2228,7 @@ const SingleProduct = ({
                 </p>
               )}
 
-              <div className="mt-6 flex flex-wrap items-stretch gap-2.5 sm:gap-3 md:mt-[30px]">
+              <div ref={ctaRowRef} className="mt-6 flex flex-wrap items-stretch gap-2.5 sm:gap-3 md:mt-[30px]">
                 {/* One-of-one originals (Atelier) are capped at 1, so a -/+ stepper
                     would be misleading — show the single available piece instead.
                     The checkout route enforces the same cap server-side. */}
@@ -2525,8 +2536,20 @@ const SingleProduct = ({
           </section>
         )}
 
+      {product.inStock && !isAtelier && !isPhotography ? (
+        <MobileBuyBar
+          targetRef={ctaRowRef}
+          price={formattedPrice}
+          regularPrice={formattedRegularPrice}
+          sizeLabel={selectedSizeValue || null}
+          note={currency.currency === "INR" ? "Free shipping in India" : "Ships worldwide"}
+          onAddToBag={handleAddToCart}
+          onBuyNow={handleBuyNow}
+        />
+      ) : null}
+
       {toastState ? (
-        <div className="fixed bottom-4 left-3 right-3 z-50 flex max-w-[calc(100vw-1.5rem)] items-start gap-2.5 rounded-[10px] border border-[#d9e7da] bg-white px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)] sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[420px] sm:items-center sm:gap-3 sm:px-4 sm:py-3">
+        <div className="app-toast-enter fixed bottom-[calc(var(--app-bottom-offset)+12px)] left-3 right-3 z-[96] flex max-w-[calc(100vw-1.5rem)] items-start gap-2.5 rounded-[10px] border border-[#d9e7da] bg-white px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)] sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[420px] sm:items-center sm:gap-3 sm:px-4 sm:py-3">
           <BadgeCheck className="h-4 w-4 shrink-0 text-[#14AE5C] sm:h-5 sm:w-5" />
           <p className="font-inter text-[13px] text-[#313131] sm:text-[14px]">{toastState.message}</p>
           {toastState.linkHref && toastState.linkLabel ? (

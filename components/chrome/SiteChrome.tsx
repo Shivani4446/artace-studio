@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,6 +10,73 @@ import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
 import PromotionBar from "@/components/ui/PromotionBar";
 import PromotionModal from "@/components/ui/PromotionModal";
+import CartAddedToast from "@/components/cart/CartAddedToast";
+import MobileTabBar, { hidesMobileTabBar } from "@/components/chrome/MobileTabBar";
+import NavigationProgress from "@/components/chrome/NavigationProgress";
+import PwaSupport from "@/components/chrome/PwaSupport";
+
+/**
+ * On phones the sticky header slides away while scrolling down and comes
+ * back on any scroll up, like a native app's collapsing toolbar: the
+ * painting gets the whole screen, the nav is one flick away. Never hides
+ * near the top of the page or while the mobile menu is open.
+ */
+const useHideOnScroll = (enabled: boolean) => {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (!enabled) {
+      setHidden(false);
+      return;
+    }
+    const mobile = window.matchMedia("(max-width: 767px)");
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (!mobile.matches || y < 120 || document.querySelector("[data-mobile-menu]")) {
+        setHidden(false);
+      } else if (delta > 6) {
+        setHidden(true);
+      } else if (delta < -6) {
+        setHidden(false);
+      }
+      if (Math.abs(delta) > 6 || y < 120) lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [enabled]);
+  return hidden;
+};
+
+/**
+ * Publishes --app-sticky-top: the height of the visible sticky header (0
+ * while it's slid away). Page-level sticky bars (the shop's filter/sort
+ * row) sit at that offset so they ride just under the header.
+ */
+const usePublishStickyTop = (header: React.RefObject<HTMLDivElement | null>, hidden: boolean) => {
+  useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const publish = () => {
+      const height = element.offsetHeight;
+      root.style.setProperty("--app-sticky-top", hidden ? "0px" : `${height}px`);
+      root.style.setProperty("--app-header-top", hidden ? `-${height + 1}px` : "0px");
+    };
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [header, hidden]);
+};
 
 /**
  * Samora is a distinct sub-brand living under /samora with its own nav/footer
@@ -18,6 +85,15 @@ import PromotionModal from "@/components/ui/PromotionModal";
  * different WhatsApp line), so it's skipped for that path instead of stacking
  * on top of Samora's own chrome.
  */
+const isPhoneCommerceScreen = (path: string) =>
+  path === "/shop" ||
+  path.startsWith("/shop/") ||
+  path.startsWith("/collections/") ||
+  path === "/search" ||
+  path === "/cart" ||
+  path.startsWith("/checkout") ||
+  path === "/wishlist";
+
 const SiteChrome = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const isSamora = pathname === "/samora" || pathname?.startsWith("/samora/");
@@ -25,6 +101,10 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
   // no discount bar, discount popup or cartoon chat assistant there, and the
   // WhatsApp button speaks to collectors rather than "ordering".
   const isAtelier = pathname === "/atelier-collection";
+  const headerHidden = useHideOnScroll(!isSamora);
+  const headerRef = useRef<HTMLDivElement>(null);
+  usePublishStickyTop(headerRef, headerHidden);
+  const showTabBar = !hidesMobileTabBar(pathname ?? "/");
 
   if (isSamora) {
     return <>{children}</>;
@@ -45,19 +125,40 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
       </a>
       {!isAtelier && <PromotionModal />}
       <ProductImageProtection />
-      <div className="sticky top-0 z-[60]" data-site-header>
+      {/* Hidden by moving its sticky offset above the screen rather than
+          with a transform: a transform would turn this box into the
+          containing block for the fixed mini-cart drawer inside the navbar. */}
+      <div
+        ref={headerRef}
+        className="sticky top-[var(--app-header-top,0px)] z-[60] transition-[top] duration-300 ease-out"
+        data-site-header
+        data-hidden={headerHidden ? "true" : undefined}
+      >
         {!isAtelier && <PromotionBar />}
         <Navbar />
       </div>
       <div id="main-content">{children}</div>
       <Footer />
-      {!isAtelier && <ChatWidget />}
+      {!isAtelier && (
+        // On phones the shopping screens already carry a bottom bar plus the
+        // WhatsApp button; a third floating control covers the product. Artie
+        // stays on every other page, and on all pages on larger screens.
+        <div className={isPhoneCommerceScreen(pathname ?? "/") ? "max-md:hidden" : undefined}>
+          <ChatWidget />
+        </div>
+      )}
+      {showTabBar && <MobileTabBar />}
+      <CartAddedToast />
+      <PwaSupport />
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
       <Link
         href="https://wa.me/919657609102"
         target="_blank"
         rel="noopener noreferrer"
         aria-label={isAtelier ? "Speak with the studio on WhatsApp" : "Order on WhatsApp"}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 transition-transform hover:scale-[1.03] md:bottom-6 md:right-6"
+        className="app-press fixed bottom-[calc(var(--app-bottom-offset)+14px)] right-4 z-40 inline-flex items-center gap-2 transition-transform hover:scale-[1.03] md:bottom-6 md:right-6"
       >
         <span className="hidden rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-black shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:inline-block">
           {isAtelier ? "Speak with the studio" : "Order on WhatsApp"}
@@ -68,7 +169,7 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
           aria-hidden="true"
           width={62}
           height={62}
-          className="h-[52px] w-[52px] object-contain sm:h-[62px] sm:w-[62px]"
+          className="h-[46px] w-[46px] object-contain sm:h-[62px] sm:w-[62px]"
         />
       </Link>
     </>

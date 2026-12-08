@@ -58,6 +58,9 @@ type CartContextValue = {
   giftMessage: string;
   setGiftOrder: (value: boolean) => void;
   setGiftMessage: (value: string) => void;
+  /** The most recent add, for the global "added to bag" confirmation. */
+  lastAdded: { product: CartProduct; quantity: number; at: number } | null;
+  dismissLastAdded: () => void;
 };
 
 const STORAGE_KEY = "artace-mini-cart";
@@ -123,6 +126,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [isGiftOrder, setIsGiftOrder] = useState(false);
   const [giftMessage, setGiftMessageState] = useState("");
   const [isHydrated, setIsHydrated] = useState(false);
+  const [lastAdded, setLastAdded] = useState<CartContextValue["lastAdded"]>(null);
 
   useEffect(() => {
     setItems(parseStoredCart(window.localStorage.getItem(STORAGE_KEY)));
@@ -159,6 +163,7 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       const safeQty = Math.min(Math.max(1, Math.floor(quantity)), cap);
 
       trackAddToCart(product, safeQty);
+      setLastAdded({ product, quantity: safeQty, at: Date.now() });
 
       setItems((prevItems) => {
         const existingIndex = prevItems.findIndex((item) => item.id === product.id);
@@ -214,6 +219,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     setItems((prevItems) => prevItems.filter((item) => item.id !== id));
   }, []);
 
+  const dismissLastAdded = useCallback(() => setLastAdded(null), []);
+
   const clearCart = useCallback(() => {
     setItems([]);
     setIsGiftOrder(false);
@@ -248,6 +255,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       giftMessage,
       setGiftOrder,
       setGiftMessage,
+      lastAdded,
+      dismissLastAdded,
     }),
     [
       items,
@@ -262,6 +271,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
       giftMessage,
       setGiftOrder,
       setGiftMessage,
+      lastAdded,
+      dismissLastAdded,
     ]
   );
 

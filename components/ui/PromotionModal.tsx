@@ -132,7 +132,7 @@ const PromotionModal = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-3 transition-opacity duration-500 sm:p-6 ${
+      className={`fixed inset-0 z-[100] flex items-end justify-center transition-opacity duration-500 sm:items-center sm:p-6 ${
         isShown ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -144,8 +144,8 @@ const PromotionModal = () => {
 
       {/* Modal Container */}
       <div
-        className={`relative w-full max-w-[58rem] overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:rounded-[24px] ${
-          isShown ? "scale-100 translate-y-0" : "scale-95 translate-y-4"
+        className={`relative max-h-[92dvh] w-full max-w-[58rem] overflow-y-auto rounded-t-[24px] bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl transition-all duration-500 ease-out sm:max-h-none sm:overflow-hidden sm:rounded-[24px] sm:pb-0 ${
+          isShown ? "translate-y-0 sm:scale-100" : "translate-y-full sm:translate-y-4 sm:scale-95"
         }`}
       >
         {/* Close Button */}

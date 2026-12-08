@@ -81,7 +81,7 @@ const ShopBestsellers = () => {
                   className="absolute inset-0 z-10"
                 />
 
-                <div className="relative z-0">
+                <div className="relative">
                   {/* Image Container */}
                   <div className="relative mb-3 w-full aspect-square overflow-hidden rounded-[10px] bg-gray-200 sm:mb-4 sm:rounded-[12px]">
                     <Image

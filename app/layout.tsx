@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
 import localFont from "next/font/local";
@@ -86,8 +86,25 @@ export const metadata: Metadata = {
   icons: {
     icon: "/Artace-logo.svg",
     shortcut: "/Artace-logo.svg",
-    apple: "/Artace-logo.svg",
+    apple: "/icons/apple-touch-icon.png",
   },
+  appleWebApp: {
+    capable: true,
+    title: "Artace",
+    statusBarStyle: "default",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+// viewport-fit=cover lets the bottom tab bar sit under the iPhone home
+// indicator (it pads itself with env(safe-area-inset-bottom)).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

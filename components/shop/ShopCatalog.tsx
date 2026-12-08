@@ -4,8 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import AddToCartButton from "@/components/cart/AddToCartButton";
+import WishlistHeart from "@/components/wishlist/WishlistHeart";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import LuxeChip from "@/components/atelier/LuxeChip";
 import type { ShopProduct, SizeBucket } from "@/components/shop/types";
@@ -297,6 +298,7 @@ const ShopCatalog = ({
   const [productsPerRow, setProductsPerRow] = useState<ProductsPerRow>(3);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [isSortSheetOpen, setIsSortSheetOpen] = useState(false);
   const toolbarMenusRef = useRef<HTMLDivElement | null>(null);
 
   const categoryOptions = useMemo(() => {
@@ -515,7 +517,7 @@ const ShopCatalog = ({
   }, [isPriceSliderDragging]);
 
   useEffect(() => {
-    if (!isMobileFiltersOpen) return;
+    if (!isMobileFiltersOpen && !isSortSheetOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -523,6 +525,7 @@ const ShopCatalog = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsMobileFiltersOpen(false);
+        setIsSortSheetOpen(false);
       }
     };
 
@@ -532,7 +535,7 @@ const ShopCatalog = ({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isMobileFiltersOpen]);
+  }, [isMobileFiltersOpen, isSortSheetOpen]);
 
   useEffect(() => {
     const onResize = () => {
@@ -602,13 +605,13 @@ const ShopCatalog = ({
   };
 
   return (
-    <main className="bg-[#f4f2ee] py-8 md:py-14">
+    <main className="bg-[#f4f2ee] pb-8 pt-5 md:py-14">
       <section className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-12">
-        <div className="mb-8 flex flex-col items-start gap-3 md:mb-10 md:gap-4">
-          <h1 className="font-display text-[36px] leading-[1.1] text-[#1f1f1f] md:text-[56px]">
+        <div className="mb-4 flex flex-col items-start gap-2 md:mb-10 md:gap-4">
+          <h1 className="font-display text-[28px] leading-[1.12] text-[#1f1f1f] md:text-[56px]">
             Buy Handmade Paintings Online in India
           </h1>
-          <p className="max-w-[1200px] text-[14px] leading-7 text-[#5f5a52] md:text-[18px] md:leading-8">
+          <p className="max-w-[1200px] text-[13.5px] leading-6 text-[#5f5a52] max-md:line-clamp-2 md:text-[18px] md:leading-8">
             <span className="block md:whitespace-nowrap">
               Explore handmade canvas paintings, spiritual wall art, and statement pieces curated for homes, offices, and gifting.
             </span>
@@ -637,44 +640,98 @@ const ShopCatalog = ({
                 type="button"
                 aria-label="Close filters"
                 onClick={() => setIsMobileFiltersOpen(false)}
-                className="fixed inset-0 z-[60] bg-black/35 transition-opacity duration-300 lg:hidden"
+                className="app-fade-enter fixed inset-0 z-[66] bg-black/40 lg:hidden"
               />
             )}
 
-            <div className="mb-4 flex items-center justify-between lg:hidden">
+            {isSortSheetOpen && (
+              <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Sort paintings">
+                <button
+                  type="button"
+                  aria-label="Close sort"
+                  onClick={() => setIsSortSheetOpen(false)}
+                  className="app-fade-enter absolute inset-0 bg-black/40"
+                />
+                <div className="app-sheet-enter absolute inset-x-0 bottom-0 rounded-t-[24px] bg-[#f4f2ee] px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-2 shadow-2xl">
+                  <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1f1f1f]/20" aria-hidden="true" />
+                  <p className="px-2 pb-2 text-[17px] font-semibold text-[#1f1f1f]">Sort by</p>
+                  <div className="overflow-hidden rounded-[16px] bg-white">
+                    {SORT_OPTIONS.map((option) => {
+                      const isSelected = sortBy === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            setSortBy(option.id);
+                            setCurrentPage(1);
+                            setIsSortSheetOpen(false);
+                          }}
+                          className={`flex min-h-[52px] w-full items-center justify-between border-b border-[#1f1f1f]/[0.06] px-4 text-left text-[15px] last:border-b-0 active:bg-[#f4efe7] ${
+                            isSelected ? "font-semibold text-[#1f1f1f]" : "text-[#3d3830]"
+                          }`}
+                        >
+                          {option.label}
+                          {isSelected ? <Check className="h-[18px] w-[18px] text-[#b4452f]" strokeWidth={2.2} /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Phones/tablets: filter + sort pinned under the header (it
+                follows the header as it slides away), so refining never
+                needs a scroll back to the top. */}
+            <div className="sticky top-[var(--app-sticky-top,0px)] z-30 -mx-4 mb-4 flex items-center gap-2 border-b border-[#1f1f1f]/[0.06] bg-[#f4f2ee]/95 px-4 py-2.5 backdrop-blur-md transition-[top] duration-300 ease-out sm:-mx-6 sm:px-6 lg:hidden">
               <button
                 type="button"
                 onClick={() => {
                   setOpenToolbarMenu(null);
                   setIsMobileFiltersOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-[14px] border border-[#1f1f1f]/15 bg-transparent px-4 py-2 text-sm font-semibold text-[#2f2b26]"
+                className={`app-press inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-semibold ${
+                  activeFilterCount > 0
+                    ? "border-[#1f1f1f] bg-[#1f1f1f] text-white"
+                    : "border-[#1f1f1f]/15 bg-white text-[#2f2b26]"
+                }`}
               >
                 <SlidersHorizontal className="h-4 w-4" strokeWidth={1.8} />
                 Filters
                 {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-[#1f1f1f] px-2 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  <span className="ml-0.5 rounded-full bg-white px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-[#1f1f1f]">
                     {activeFilterCount}
                   </span>
                 )}
               </button>
-
-              <p className="text-xs text-[#5f5a52]">
-                {sortedProducts.length} {sortedProducts.length === 1 ? "Product" : "Products"}
+              <button
+                type="button"
+                onClick={() => setIsSortSheetOpen(true)}
+                className="app-press inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full border border-[#1f1f1f]/15 bg-white px-3.5 text-[13.5px] font-semibold text-[#2f2b26]"
+              >
+                <ArrowUpDown className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+                <span className="truncate">{selectedSortLabel}</span>
+              </button>
+              <p className="ml-auto shrink-0 text-[12px] text-[#6f685f]">
+                {sortedProducts.length} {sortedProducts.length === 1 ? "painting" : "paintings"}
               </p>
             </div>
 
             <div className="grid gap-6 lg:gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
               <aside
-                className={`fixed inset-0 z-[70] h-dvh w-screen overflow-y-auto overscroll-contain bg-[#f4f2ee] p-4 shadow-2xl transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-auto lg:w-auto lg:max-w-none lg:transform-none lg:shadow-none lg:border lg:border-[#1f1f1f]/12 lg:bg-transparent lg:p-5 lg:block lg:h-fit lg:rounded-[14px] lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-hidden lg:hover:overflow-y-auto lg:pr-2 lg:[scrollbar-width:thin] lg:[&::-webkit-scrollbar]:w-1.5 lg:[&::-webkit-scrollbar-thumb]:rounded-full lg:[&::-webkit-scrollbar-thumb]:bg-[#1f1f1f]/25 ${
+                className={`fixed inset-x-0 bottom-0 z-[70] max-h-[88dvh] w-screen overflow-y-auto overscroll-contain rounded-t-[24px] bg-[#f4f2ee] px-4 pb-0 pt-2 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:static lg:rounded-none lg:z-auto lg:h-auto lg:w-auto lg:max-w-none lg:transform-none lg:shadow-none lg:border lg:border-[#1f1f1f]/12 lg:bg-transparent lg:p-5 lg:block lg:h-fit lg:rounded-[14px] lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-hidden lg:hover:overflow-y-auto lg:pr-2 lg:[scrollbar-width:thin] lg:[&::-webkit-scrollbar]:w-1.5 lg:[&::-webkit-scrollbar-thumb]:rounded-full lg:[&::-webkit-scrollbar-thumb]:bg-[#1f1f1f]/25 ${
                   isMobileFiltersOpen
-                    ? "translate-x-0 pointer-events-auto"
-                    : "-translate-x-[105%] pointer-events-none lg:pointer-events-auto lg:translate-x-0"
+                    ? "translate-y-0 pointer-events-auto"
+                    : "translate-y-full pointer-events-none lg:pointer-events-auto lg:translate-y-0"
                 }`}
               >
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#1f1f1f]/20 lg:hidden" aria-hidden="true" />
               <div className="mb-5 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-[22px] font-semibold text-[#1f1f1f]">Filters</h2>
+                  <h2 className="text-[20px] font-semibold lg:text-[22px] text-[#1f1f1f]">Filters</h2>
                   {activeFilterCount > 0 && (
                     <span className="rounded-full bg-[#1f1f1f] px-2 py-0.5 text-[11px] font-semibold text-white">
                       {activeFilterCount}
@@ -690,15 +747,6 @@ const ShopCatalog = ({
                 </button>
               </div>
 
-              <button
-                type="button"
-                aria-label="Close filters panel"
-                onClick={() => setIsMobileFiltersOpen(false)}
-                className="mb-4 inline-flex items-center gap-2 rounded-[10px] border border-[#1f1f1f]/15 px-3 py-1.5 text-xs font-semibold text-[#4f4b45] lg:hidden"
-              >
-                <X className="h-4 w-4" strokeWidth={1.9} />
-                Close
-              </button>
 
               <div>
                 <div className="space-y-4">
@@ -831,10 +879,31 @@ const ShopCatalog = ({
                   </div>
                 </div>
               </div>
+
+              {/* Results update live; this just says how many and closes. */}
+              <div className="sticky bottom-0 -mx-4 mt-5 flex gap-2 border-t border-[#1f1f1f]/[0.08] bg-[#f4f2ee] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 lg:hidden">
+                <button
+                  type="button"
+                  aria-label="Close filters panel"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  className="app-press inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-[#1f1f1f]/15 text-[#2f2b26]"
+                >
+                  <X className="h-5 w-5" strokeWidth={1.9} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFiltersOpen(false)}
+                  className="app-press h-12 flex-1 rounded-[14px] bg-[#1f1f1f] text-[15px] font-semibold text-white"
+                >
+                  {sortedProducts.length === 0
+                    ? "No matches, adjust filters"
+                    : `Show ${sortedProducts.length} ${sortedProducts.length === 1 ? "painting" : "paintings"}`}
+                </button>
+              </div>
             </aside>
 
             <div className="min-w-0">
-              <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-6 hidden items-center justify-between gap-3 lg:flex">
                 <p className="text-xs text-[#5f5a52] sm:text-sm">
                   Showing{" "}
                   <span className="font-semibold text-[#1f1f1f]">
@@ -1056,7 +1125,7 @@ const ShopCatalog = ({
                         />
 
                         <div
-                          className={`relative z-0 ${
+                          className={`relative ${
                             isSingleRowLayout
                               ? "grid grid-cols-[42%_58%] gap-4 sm:grid-cols-[34%_66%] md:grid-cols-[30%_70%]"
                               : ""
@@ -1080,6 +1149,17 @@ const ShopCatalog = ({
                                 Customizable
                               </span>
                             )}
+                            <WishlistHeart
+                              className="absolute right-2 top-2 z-20 sm:right-3 sm:top-3"
+                              product={{
+                                woocommerceProductId: product.id,
+                                title: product.name,
+                                image: product.image,
+                                subtitle: paintingMetaLine,
+                                price: product.price ?? undefined,
+                                href: `/shop/${product.slug}`,
+                              }}
+                            />
                             <Image
                               src={product.image}
                               alt={product.imageAlt || product.name}

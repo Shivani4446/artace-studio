@@ -133,10 +133,19 @@ export default function CookieConsent() {
         <div
           role="region"
           aria-label="Cookie consent"
-          className="fixed inset-x-3 bottom-3 z-[95] sm:inset-x-auto sm:left-5 sm:bottom-5 sm:max-w-[460px]"
+          className="app-toast-enter fixed inset-x-3 bottom-[calc(var(--app-bottom-offset)+10px)] z-[95] sm:inset-x-auto sm:left-5 sm:bottom-5 sm:max-w-[460px]"
         >
-          <div className="rounded-2xl border border-[#1f1f1f]/10 bg-white p-5 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)]">
-            <div className="flex items-start gap-3">
+          <div className="rounded-2xl border border-[#1f1f1f]/10 bg-white p-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] sm:p-5">
+            {/* Phones get a two-line version: the full notice covered half
+                the screen on a first visit, right where the products are. */}
+            <p className="font-inter text-[13px] leading-[1.55] text-[#5f5a52] sm:hidden">
+              <span className="font-semibold text-[#1f1f1f]">Cookies, your choice.</span> Necessary ones run the
+              site; analytics and marketing only with your OK.{" "}
+              <Link href="/privacy-policy" className="font-medium text-[#1f1f1f] underline underline-offset-2">
+                Privacy
+              </Link>
+            </p>
+            <div className="hidden items-start gap-3 sm:flex">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f4efe6] text-[#a4532f]">
                 <Cookie className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -152,25 +161,25 @@ export default function CookieConsent() {
                 </p>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="mt-3 flex items-center gap-2 sm:mt-4 sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => save(ALL_GRANTED)}
-                className="col-span-2 rounded-xl bg-[#1f1f1f] px-4 py-2.5 font-inter text-[14px] font-semibold text-white transition-colors hover:bg-black sm:col-span-1"
+                className="app-press flex-1 rounded-xl bg-[#1f1f1f] px-3 py-2.5 font-inter text-[14px] font-semibold text-white transition-colors hover:bg-black sm:flex-none sm:px-4"
               >
                 Accept all
               </button>
               <button
                 type="button"
                 onClick={() => save(NECESSARY_ONLY)}
-                className="rounded-xl border border-[#1f1f1f]/15 px-4 py-2.5 font-inter text-[14px] font-semibold text-[#1f1f1f] transition-colors hover:bg-[#f6f3ee]"
+                className="app-press flex-1 whitespace-nowrap rounded-xl border border-[#1f1f1f]/15 px-3 py-2.5 font-inter text-[14px] font-semibold text-[#1f1f1f] transition-colors hover:bg-[#f6f3ee] sm:flex-none sm:px-4"
               >
                 Necessary only
               </button>
               <button
                 type="button"
                 onClick={openSettings}
-                className="rounded-xl px-3 py-2.5 font-inter text-[14px] font-medium text-[#5f5a52] underline underline-offset-4 hover:text-[#1f1f1f]"
+                className="rounded-xl px-1.5 py-2.5 font-inter text-[14px] font-medium text-[#5f5a52] underline underline-offset-4 hover:text-[#1f1f1f] sm:px-3"
               >
                 Manage
               </button>

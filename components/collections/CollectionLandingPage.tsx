@@ -12,6 +12,7 @@ import {
   Star,
 } from "lucide-react";
 import AddToCartButton from "@/components/cart/AddToCartButton";
+import WishlistHeart from "@/components/wishlist/WishlistHeart";
 import CollectionEditorialLoop from "@/components/collections/CollectionEditorialLoop";
 import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
 import {
@@ -989,8 +990,19 @@ const FeaturedProductCard = ({
         className="absolute inset-0 z-10"
       />
 
-      <div className="relative z-0">
+      <div className="relative">
         <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-[12px] bg-[#d6d2ca]">
+          <WishlistHeart
+            className="absolute right-2.5 top-2.5 z-20"
+            product={{
+              woocommerceProductId: product.id,
+              title: product.name,
+              image: product.image || FALLBACK_PRODUCT_IMAGE,
+              subtitle: productSubtitle,
+              price: product.price ?? undefined,
+              href: `/shop/${product.slug}`,
+            }}
+          />
           <Image
             src={product.image || FALLBACK_PRODUCT_IMAGE}
             alt={product.imageAlt || product.name}

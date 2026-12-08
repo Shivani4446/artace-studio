@@ -771,7 +771,7 @@ const Navbar = () => {
         className="border-b border-[#d8d3ca] bg-white"
         onMouseLeave={closeDesktopMenu}
       >
-        <div className="mx-auto flex h-[88px] max-w-[1440px] items-center justify-between px-6 md:h-[102px] md:px-12">
+        <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between px-4 md:h-[102px] md:px-12">
           <div className="flex-shrink-0">
             <Link href="/" className="group">
               <Image
@@ -779,7 +779,7 @@ const Navbar = () => {
                 alt="Artace logo"
                 width={47}
                 height={32}
-                className="h-8 w-auto md:h-10"
+                className="h-7 w-auto md:h-10"
                 priority
               />
             </Link>
@@ -812,7 +812,14 @@ const Navbar = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-1 md:gap-2">
+          <div className="flex items-center gap-0.5 md:gap-2">
+            <Link
+              href="/search"
+              aria-label="Search paintings"
+              className="app-press inline-flex h-10 w-10 items-center justify-center text-[#2f2f2f] md:hidden"
+            >
+              <Search className="h-[21px] w-[21px]" strokeWidth={1.7} />
+            </Link>
             <div className="hidden md:flex items-center bg-[#f2f2f2] rounded-full px-4 py-2.5 w-[130px] 2xl:w-[320px] transition-all focus-within:ring-1 focus-within:ring-[#c6c1b6]">
               <Search className="w-5 h-5 text-[#555555] mr-3" strokeWidth={1.5} />
               <div className="relative w-full">
@@ -929,7 +936,7 @@ const Navbar = () => {
             <Link
               href="/wishlist"
               aria-label="Open wishlist"
-              className="relative inline-flex h-9 w-9 items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
+              className="relative hidden h-9 w-9 items-center md:inline-flex justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
             >
               <Heart className="h-5 w-5" strokeWidth={1.7} />
               {wishlistCount > 0 && (
@@ -941,7 +948,7 @@ const Navbar = () => {
 
             <div
               ref={accountMenuRef}
-              className="relative"
+              className="relative hidden md:block"
               onMouseEnter={() => {
                 if (!isAuthenticated && authStatus !== "loading") {
                   closeDesktopMenu();
@@ -1108,7 +1115,7 @@ const Navbar = () => {
               type="button"
               aria-label="Open cart"
               onClick={() => setIsMiniCartOpen(true)}
-              className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
+              className="app-press relative inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
             >
               <ShoppingCart className="h-5 w-5" strokeWidth={1.7} />
               {itemCount > 0 && (
@@ -1119,11 +1126,12 @@ const Navbar = () => {
             </button>
 
             <button
-              className="p-2 text-[#2f2f2f] lg:hidden"
+              className="app-press -mr-1.5 p-2 text-[#2f2f2f] lg:hidden"
               onClick={toggleMobileMenu}
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
             >
-              {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+              {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>
         </div>
@@ -1146,7 +1154,7 @@ const Navbar = () => {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="absolute left-0 top-full w-full max-h-[calc(100dvh-124px)] border-b border-gray-100 bg-white px-6 py-6 overflow-y-auto shadow-xl lg:hidden md:max-h-[calc(100dvh-138px)]">
+          <div data-mobile-menu className="app-fade-enter absolute left-0 top-full w-full max-h-[calc(100dvh-96px-var(--app-bottom-offset))] border-b border-gray-100 bg-white px-6 py-6 overflow-y-auto shadow-xl lg:hidden md:max-h-[calc(100dvh-138px)]">
             <div className="flex flex-col gap-6">
               <div className="flex items-center bg-[#f2f2f2] rounded-full px-4 py-3 w-full">
                 <Search className="w-5 h-5 text-[#555555] mr-3" />
@@ -1445,10 +1453,10 @@ const Navbar = () => {
       </nav>
 
       <div
-        className={`fixed inset-0 z-[70] transition-opacity duration-300 ease-out ${
+        className={`fixed inset-0 z-[70] overflow-hidden transition-[opacity,visibility] duration-300 ease-out ${
           isMiniCartOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
+            ? "visible pointer-events-auto opacity-100"
+            : "invisible pointer-events-none opacity-0"
         }`}
       >
         <button

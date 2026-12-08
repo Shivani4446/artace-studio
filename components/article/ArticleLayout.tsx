@@ -559,7 +559,7 @@ const ArticleLayout = async ({
                   className="absolute inset-0 z-10"
                 />
 
-                <div className="relative z-0">
+                <div className="relative">
                   <div className="relative mb-4 w-full aspect-square overflow-hidden rounded-[12px] bg-gray-800">
                     <Image
                       src={product.image}

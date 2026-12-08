@@ -114,7 +114,7 @@ const BlogProductCard = ({
       />
 
       <div
-        className={`relative z-0 ${
+        className={`relative ${
           isSingleRowLayout
             ? "grid grid-cols-[42%_58%] gap-4 sm:grid-cols-[34%_66%] md:grid-cols-[30%_70%]"
             : ""
