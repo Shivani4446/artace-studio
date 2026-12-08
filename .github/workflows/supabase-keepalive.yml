@@ -7,7 +7,8 @@ name: Supabase keep-alive
 # activity. If the request fails, the run fails and GitHub emails the repo
 # owner, so a broken key or an already-paused project doesn't go unnoticed.
 #
-# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+# Needs two secrets, on the "Supabase Keepalive" environment or the repository
+# (Settings -> Secrets and variables -> Actions):
 #   SUPABASE_URL       e.g. https://<project-ref>.supabase.co
 #   SUPABASE_ANON_KEY  the project's public anon key
 on:
@@ -22,6 +23,9 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The secrets live on this environment (Settings -> Environments).
+    # Repository-level secrets with the same names work too.
+    environment: Supabase Keepalive
     steps:
       - name: Query Supabase
         env:
