@@ -54,7 +54,7 @@ const SamoraFestiveSpecial = ({ products }: { products: SamoraProduct[] }) => {
         "Samora Christmas",
         `Flat ${percent}% Off Orders Above ₹5,000`,
         `Use Code ${code}`,
-        "Till Christmas Eve, Midnight",
+        "Till 25 Dec, 11:59 PM",
         "Handmade Gifts, Gift-Ready",
       ]
     : [
@@ -105,7 +105,7 @@ const SamoraFestiveSpecial = ({ products }: { products: SamoraProduct[] }) => {
             {isChristmas ? (
               <>
                 Take a <span className="font-semibold text-white">flat {percent}% off orders of ₹5,000 or more</span> with code{" "}
-                <span className="font-semibold text-[#e8c07d]">{code}</span>, until midnight on Christmas Eve.
+                <span className="font-semibold text-[#e8c07d]">{code}</span>, until 11:59 PM on 25 December.
               </>
             ) : (
               <>
@@ -124,7 +124,7 @@ const SamoraFestiveSpecial = ({ products }: { products: SamoraProduct[] }) => {
             </div>
             <span className="inline-flex items-center gap-2 text-[14px] text-white/75">
               <Gift className="h-4 w-4 text-[#e8c07d]" />
-              {isChristmas ? `${percent}% off above ₹5,000 · ends Christmas Eve` : `${percent}% off every order`}
+              {isChristmas ? `${percent}% off above ₹5,000 · ends 25 Dec` : `${percent}% off every order`}
             </span>
           </div>
 

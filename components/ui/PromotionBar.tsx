@@ -35,7 +35,7 @@ const PromotionBar = () => {
               <span className="mx-2 text-white/40" aria-hidden="true">
                 ·
               </span>
-              Ends Christmas Eve, midnight
+              Ends 25 Dec, 11:59 PM
             </span>
           </>
         ) : (
