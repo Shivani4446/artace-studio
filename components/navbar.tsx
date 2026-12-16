@@ -22,6 +22,15 @@ import {
   Package,
   Settings,
   UserRound,
+  Briefcase,
+  DraftingCompass,
+  Palette,
+  LogIn,
+  Building2,
+  Handshake,
+  CalendarClock,
+  Scroll,
+  type LucideIcon,
 } from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { useCart } from "@/components/cart/CartProvider";
@@ -78,46 +87,83 @@ const customOrdersLinks = [
   },
 ];
 
-const businessLinks = [
+type BusinessLink = {
+  name: string;
+  href: string;
+  tagline: string;
+  icon: LucideIcon;
+  group: "business" | "artists";
+};
+
+const businessLinks: BusinessLink[] = [
   {
     name: "Trade Program",
+    icon: Briefcase,
+    group: "business",
     href: "/trade",
     tagline: "Flat trade pricing for interior designers, architects & hospitality projects.",
   },
   {
     name: "Design Partner Program",
+    icon: DraftingCompass,
+    group: "business",
     href: "/interior-designer-partnership",
     tagline: "Handcrafted, bespoke canvas art built for the projects you design.",
   },
   {
     name: "Sell Your Art (Artist Program)",
+    icon: Palette,
+    group: "artists",
     href: "/sell-paintings",
     tagline: "Sell your original paintings. Keep 70%, plans from ₹999/yr, fast payouts.",
   },
   {
     name: "Artist Login",
+    icon: LogIn,
+    group: "artists",
     href: ARTIST_DASHBOARD_LINKS.signIn,
     tagline: "Manage your artworks, orders and payouts in the artist dashboard.",
   },
   {
     name: "Corporate & Bulk Orders",
+    icon: Building2,
+    group: "business",
     href: "/corporate-bulk-orders",
     tagline: "Plan bulk art orders for offices, gifting, and styled spaces.",
   },
   {
     name: "Affiliate Program",
+    icon: Handshake,
+    group: "artists",
     href: "/affiliates",
     tagline: "Earn commission referring collectors to Artace Studio.",
   },
   {
     name: "Art Rentals",
+    icon: CalendarClock,
+    group: "business",
     href: "/rentals",
     tagline: "Rent artwork for offices, hotels, restaurants & spaces.",
   },
   {
     name: "Canvas Rolls",
+    icon: Scroll,
+    group: "business",
     href: "/canvas-rolls",
     tagline: "Premium cotton & poly-cotton canvas, supplied by the roll.",
+  },
+];
+
+// Desktop mega menu: two short columns instead of eight tall cards, so the
+// panel fits a laptop viewport.
+const businessMenuGroups = [
+  {
+    title: "For businesses & designers",
+    links: businessLinks.filter((link) => link.group === "business"),
+  },
+  {
+    title: "For artists & partners",
+    links: businessLinks.filter((link) => link.group === "artists"),
   },
 ];
 
@@ -493,6 +539,15 @@ const Navbar = () => {
 
   const isDesktopMenuOpen = openDesktopMenu !== null;
 
+  useEffect(() => {
+    if (!isDesktopMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenDesktopMenu(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDesktopMenuOpen]);
+
   const renderDesktopMenu = () => {
     if (openDesktopMenu === "collections") {
       return (
@@ -561,7 +616,7 @@ const Navbar = () => {
 
     if (openDesktopMenu === "shop") {
       return (
-        <div className="grid max-h-[calc(100vh-120px)] grid-cols-[minmax(0,1fr)_240px] items-start gap-6 overflow-y-auto pr-1">
+        <div className="grid grid-cols-[minmax(0,1fr)_240px] items-start gap-6">
           <div className="rounded-[18px] border border-black/6 bg-white px-6 py-5">
             <div className="flex items-end justify-between gap-6 border-b border-[#ebe5dc] pb-4">
               <div>
@@ -685,35 +740,66 @@ const Navbar = () => {
 
     if (openDesktopMenu === "business") {
       return (
-        <div className="rounded-[18px] border border-black/6 bg-white px-6 py-5">
-          <div className="border-b border-[#ebe5dc] pb-4">
-            <h3 className="font-display text-[28px] leading-[1.08] text-[#2a2a2a]">
-              For designers, businesses & partners.
-            </h3>
-            <p className="mt-3 max-w-[560px] font-inter text-[14px] leading-[1.7] text-[#626262]">
-              Trade pricing, bulk gifting, rentals, and ways to earn with Artace Studio.
-            </p>
-          </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_280px] items-stretch gap-6">
+          {businessMenuGroups.map((group) => (
+            <section key={group.title} className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
+              <p className="px-2 font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
+                {group.title}
+              </p>
+              <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-0.5">
+                {group.links.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={closeDesktopMenu}
+                      className="group flex min-w-0 items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors hover:bg-[#f4efe7]"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f4efe7] text-[#2c2c2c] transition-colors group-hover:bg-white">
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-inter text-[14.5px] font-medium leading-tight text-[#2c2c2c] group-hover:text-black">
+                          {item.name}
+                        </span>
+                        <span className="mt-0.5 line-clamp-2 font-inter text-[12.5px] leading-snug text-[#6b6b6b]">
+                          {item.tagline}
+                        </span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[#b0a99f] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
 
-          <div className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-3">
-            {businessLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={closeDesktopMenu}
-                className="group rounded-[14px] border border-[#ebe5dc] bg-[#f4efe7] px-5 py-5 transition-colors hover:bg-[#ede5d9]"
-              >
-                <p className="font-inter text-[16px] font-medium text-[#2c2c2c]">{item.name}</p>
-                <p className="mt-2 font-inter text-[13px] leading-[1.6] text-[#6b6b6b]">
-                  {item.tagline}
-                </p>
-                <div className="mt-4 inline-flex items-center gap-2 font-inter text-[14px] font-medium text-[#2c2c2c]">
-                  Explore
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
+          <Link
+            href="/trade"
+            onClick={closeDesktopMenu}
+            className="group relative min-h-[240px] overflow-hidden rounded-[18px] bg-[#d8d2c8]"
+          >
+            <Image
+              src="/corporate-bulk-orders-bg.webp"
+              alt="Artwork for offices and hospitality projects"
+              fill
+              sizes="280px"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 py-5 text-white">
+              <p className="max-w-[220px] font-display text-[22px] leading-[1.1]">
+                Art for every project you design.
+              </p>
+              <p className="mt-2 font-inter text-[13px] leading-[1.55] text-white/80">
+                Trade pricing for designers, architects & hospitality.
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1.5 font-inter text-[13.5px] font-medium">
+                Explore the Trade Program
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </Link>
         </div>
       );
     }
@@ -798,6 +884,16 @@ const Navbar = () => {
                   key={link.name}
                   type="button"
                   onClick={() => toggleDesktopMenu(link.menuId)}
+                  onMouseEnter={() => {
+                    // Once a menu is open, moving along the bar switches panels
+                    // without another click.
+                    if (openDesktopMenu && openDesktopMenu !== link.menuId) {
+                      setOpenDesktopMenu(link.menuId);
+                    }
+                  }}
+                  aria-expanded={openDesktopMenu === link.menuId}
+                  aria-controls="desktop-mega-menu"
+                  aria-haspopup="true"
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap font-inter text-[15px] font-medium leading-none transition-colors hover:text-black 2xl:text-[18px] ${
                     openDesktopMenu === link.menuId ? "text-black" : "text-[#2f2f2f]"
                   }`}
@@ -1150,9 +1246,12 @@ const Navbar = () => {
           }`}
           onMouseLeave={closeDesktopMenu}
         >
-          <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-            <div className="mt-4 rounded-[12px] border border-[#d8d3ca] bg-[#f4f2ee] shadow-[0_16px_40px_rgba(0,0,0,0.08)]">
-              <div className="px-4 py-5 md:px-6 md:py-6">
+          <div className="mx-auto max-w-[1440px] px-6 pt-3 md:px-12">
+            <div
+              id="desktop-mega-menu"
+              className="max-h-[calc(100dvh-170px)] overflow-y-auto overscroll-contain rounded-[16px] border border-[#d8d3ca] bg-[#f4f2ee] shadow-[0_20px_50px_rgba(0,0,0,0.12)]"
+            >
+              <div className="px-4 py-4 md:px-5 md:py-5">
                 {renderDesktopMenu()}
               </div>
             </div>
