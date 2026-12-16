@@ -56,6 +56,32 @@ const useHideOnScroll = (enabled: boolean) => {
   return hidden;
 };
 
+/** True once the page has scrolled past `offset` px (rAF-throttled). */
+const useScrolledPast = (enabled: boolean, offset: number) => {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    if (!enabled) {
+      setPast(false);
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setPast(window.scrollY > offset);
+    };
+    update();
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [enabled, offset]);
+  return past;
+};
+
 /**
  * Lets page-level sticky bars (the shop's filter/sort row, class
  * .app-below-header in globals.css) ride just under the header: publishes
@@ -108,7 +134,11 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
   // no discount bar, discount popup or cartoon chat assistant there, and the
   // WhatsApp button speaks to collectors rather than "ordering".
   const isAtelier = pathname === "/atelier-collection";
-  const headerHidden = useHideOnScroll(!isSamora);
+  // On the Atelier the header floats over the hero (transparent, gold logo)
+  // and, once scrolled, condenses into a floating glass bar that stays put,
+  // so it never slides away there.
+  const headerHidden = useHideOnScroll(!isSamora && !isAtelier);
+  const atelierFloating = useScrolledPast(isAtelier, 48);
   const headerRef = useRef<HTMLDivElement>(null);
   usePublishHeaderState(headerRef, headerHidden);
   const showTabBar = !hidesMobileTabBar(pathname ?? "/");
@@ -137,12 +167,16 @@ const SiteChrome = ({ children }: { children: ReactNode }) => {
           its mini-cart drawer to <body> for that reason. */}
       <div
         ref={headerRef}
-        className={`sticky top-0 z-[60] transition-transform duration-300 ease-out ${headerHidden ? "max-md:-translate-y-full" : ""}`}
+        className={
+          isAtelier
+            ? "pointer-events-none fixed inset-x-0 top-0 z-[60]"
+            : `sticky top-0 z-[60] transition-transform duration-300 ease-out ${headerHidden ? "max-md:-translate-y-full" : ""}`
+        }
         data-site-header
         data-hidden={headerHidden ? "true" : undefined}
       >
         {!isAtelier && <PromotionBar />}
-        <Navbar />
+        <Navbar tone={isAtelier ? "atelier" : "default"} floating={atelierFloating} />
       </div>
       <div id="main-content">{children}</div>
       <Footer />

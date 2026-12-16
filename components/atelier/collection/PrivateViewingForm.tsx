@@ -189,13 +189,9 @@ export default function PrivateViewingForm({ pieces }: Props) {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="group relative inline-flex min-h-[52px] items-center justify-center overflow-hidden border border-[#c9a961] px-9 text-[12px] uppercase tracking-[0.3em] text-[#f4efe6] transition-colors duration-700 hover:text-[#0d0c0a] disabled:opacity-60"
+          className="atelier-btn-gold shrink-0 justify-center disabled:opacity-60"
         >
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 origin-left scale-x-0 bg-[#c9a961] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-          />
-          <span className="relative">{status === "submitting" ? "Sending…" : "Request a private viewing"}</span>
+          {status === "submitting" ? "Sending…" : "Request a private viewing"}
         </button>
         <p className="text-[13px] text-[#f4efe6]/40">Answered personally by the studio. No obligation.</p>
       </div>

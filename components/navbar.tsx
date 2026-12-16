@@ -327,7 +327,15 @@ const DesktopNavArrow = ({ isOpen }: { isOpen: boolean }) => (
   />
 );
 
-const Navbar = () => {
+type NavbarProps = {
+  /** "atelier": transparent over the Atelier hero, ivory type, gold logo. */
+  tone?: "default" | "atelier";
+  /** Atelier only: condensed into the floating glass bar (page scrolled). */
+  floating?: boolean;
+};
+
+const Navbar = ({ tone = "default", floating = false }: NavbarProps) => {
+  const isAtelierTone = tone === "atelier";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMiniCartOpen, setIsMiniCartOpen] = useState(false);
   // The drawer is portalled to <body>: the sticky header it lives in slides
@@ -803,20 +811,35 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className="border-b border-[#d8d3ca] bg-white"
+        className={
+          isAtelierTone
+            ? `atelier-nav ${floating ? "is-floating" : ""}`
+            : "border-b border-[#d8d3ca] bg-white"
+        }
+        data-floating={isAtelierTone && floating ? "true" : undefined}
         onMouseLeave={closeDesktopMenu}
       >
-        <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between px-4 md:h-[102px] md:px-12">
+        {isAtelierTone && (
+          <>
+            <span aria-hidden="true" className="atelier-nav-scrim" />
+            <span aria-hidden="true" className="atelier-nav-glass" />
+          </>
+        )}
+        <div className="atelier-nav-row relative mx-auto flex h-[58px] max-w-[1440px] items-center justify-between px-4 md:h-[102px] md:px-12">
           <div className="flex-shrink-0">
-            <Link href="/" className="group">
-              <Image
-                src="/Artace-logo.svg"
-                alt="Artace logo"
-                width={47}
-                height={32}
-                className="h-7 w-auto md:h-10"
-                priority
-              />
+            <Link href="/" className="group" aria-label={isAtelierTone ? "Artace Studio home" : undefined}>
+              {isAtelierTone ? (
+                <span role="img" aria-label="Artace logo" className="atelier-logo" />
+              ) : (
+                <Image
+                  src="/Artace-logo.svg"
+                  alt="Artace logo"
+                  width={47}
+                  height={32}
+                  className="h-7 w-auto md:h-10"
+                  priority
+                />
+              )}
             </Link>
           </div>
 
@@ -837,7 +860,7 @@ const Navbar = () => {
                   aria-expanded={openDesktopMenu === link.menuId}
                   aria-controls="desktop-mega-menu"
                   aria-haspopup="true"
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap font-inter text-[15px] font-medium leading-none transition-colors hover:text-black 2xl:text-[18px] ${
+                  className={`nav-ink inline-flex items-center gap-1.5 whitespace-nowrap font-inter text-[15px] font-medium leading-none transition-colors hover:text-black 2xl:text-[18px] ${
                     openDesktopMenu === link.menuId ? "text-black" : "text-[#2f2f2f]"
                   }`}
                 >
@@ -849,7 +872,7 @@ const Navbar = () => {
                   key={link.name}
                   href={link.href}
                   onMouseEnter={closeDesktopMenu}
-                  className="inline-flex items-center gap-1 whitespace-nowrap font-inter text-[15px] font-medium text-[#2f2f2f] transition-colors hover:text-black 2xl:text-[18px]"
+                  className="nav-ink inline-flex items-center gap-1 whitespace-nowrap font-inter text-[15px] font-medium text-[#2f2f2f] transition-colors hover:text-black 2xl:text-[18px]"
                 >
                   {link.name}
                 </Link>
@@ -861,11 +884,11 @@ const Navbar = () => {
             <Link
               href="/search"
               aria-label="Search paintings"
-              className="app-press inline-flex h-10 w-10 items-center justify-center text-[#2f2f2f] md:hidden"
+              className="nav-ink app-press inline-flex h-10 w-10 items-center justify-center text-[#2f2f2f] md:hidden"
             >
               <Search className="h-[21px] w-[21px]" strokeWidth={1.7} />
             </Link>
-            <div className="hidden md:flex items-center bg-[#f2f2f2] rounded-full px-4 py-2.5 w-[130px] 2xl:w-[320px] transition-all focus-within:ring-1 focus-within:ring-[#c6c1b6]">
+            <div className="nav-search hidden md:flex items-center bg-[#f2f2f2] rounded-full px-4 py-2.5 w-[130px] 2xl:w-[320px] transition-all focus-within:ring-1 focus-within:ring-[#c6c1b6]">
               <Search className="w-5 h-5 text-[#555555] mr-3" strokeWidth={1.5} />
               <div className="relative w-full">
                 <input
@@ -976,16 +999,18 @@ const Navbar = () => {
               </div>
             </div>
 
-            <CurrencyDropdown />
+            <div className="nav-currency contents">
+              <CurrencyDropdown />
+            </div>
 
             <Link
               href="/wishlist"
               aria-label="Open wishlist"
-              className="relative hidden h-9 w-9 items-center md:inline-flex justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
+              className="nav-ink relative hidden h-9 w-9 items-center md:inline-flex justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
             >
               <Heart className="h-5 w-5" strokeWidth={1.7} />
               {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#1f1f1f] px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white">
+                <span className="nav-badge absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#1f1f1f] px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white">
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}
@@ -1021,7 +1046,7 @@ const Navbar = () => {
                   }
                   setIsAccountMenuOpen((current) => !current);
                 }}
-                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
+                className="nav-ink relative inline-flex h-9 w-9 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
               >
                 {isAuthenticated ? (
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1f1f1f] text-[11px] font-semibold uppercase tracking-[0.04em] text-white transition-colors hover:bg-black md:h-10 md:w-10 md:text-[12px]">
@@ -1160,18 +1185,18 @@ const Navbar = () => {
               type="button"
               aria-label="Open cart"
               onClick={() => setIsMiniCartOpen(true)}
-              className="app-press relative inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
+              className="nav-ink app-press relative inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[#2f2f2f] transition-colors hover:text-black md:h-10 md:w-10"
             >
               <ShoppingCart className="h-5 w-5" strokeWidth={1.7} />
               {itemCount > 0 && (
-                <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#1f1f1f] px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white">
+                <span className="nav-badge absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#1f1f1f] px-1.5 text-center text-[11px] font-semibold leading-[18px] text-white">
                   {itemCount > 99 ? "99+" : itemCount}
                 </span>
               )}
             </button>
 
             <button
-              className="app-press -mr-1.5 p-2 text-[#2f2f2f] lg:hidden"
+              className="nav-ink app-press -mr-1.5 p-2 text-[#2f2f2f] lg:hidden"
               onClick={toggleMobileMenu}
               aria-label="Toggle menu"
               aria-expanded={isMobileMenuOpen}

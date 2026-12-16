@@ -621,18 +621,420 @@ img.protected-image {
   transform: scaleX(0);
 }
 
+/* ---- Atelier header (components/navbar.tsx, tone="atelier") ----------
+   Transparent over the hero; once scrolled (.is-floating) it condenses into
+   an inset, rounded bar of liquid glass. The glass lives on its own layer
+   (.atelier-nav-glass), never on <nav>: backdrop-filter on <nav> would
+   become the containing block for the fixed mobile menu inside it. */
+.atelier-nav {
+  position: relative;
+  pointer-events: auto;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+  transition:
+    width 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-nav.is-floating {
+  width: calc(100% - 20px);
+  max-width: 1240px;
+  margin-top: 10px;
+  border-radius: 26px;
+}
+@media (min-width: 768px) {
+  .atelier-nav.is-floating {
+    width: calc(100% - 48px);
+    margin-top: 16px;
+    border-radius: 999px;
+  }
+}
+.atelier-nav .atelier-nav-row {
+  height: 64px;
+  transition:
+    height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-nav.is-floating .atelier-nav-row {
+  height: 56px;
+}
+.atelier-nav.is-floating [data-mobile-menu] {
+  margin-top: 8px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .atelier-nav .atelier-nav-row {
+    height: 104px;
+  }
+  .atelier-nav.is-floating .atelier-nav-row {
+    height: 68px;
+    padding-left: 28px;
+    padding-right: 20px;
+  }
+}
+/* Soft dark wash at the very top so ivory type stays legible on the hero. */
+.atelier-nav-scrim {
+  position: absolute;
+  inset: 0 0 -40px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(8, 7, 5, 0.7), rgba(8, 7, 5, 0));
+  transition: opacity 0.6s ease;
+}
+.atelier-nav.is-floating .atelier-nav-scrim {
+  opacity: 0;
+}
+.atelier-nav-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.985);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.06) 100%),
+    radial-gradient(120% 140% at 12% -20%, rgba(233, 210, 154, 0.16), transparent 55%),
+    rgba(18, 16, 12, 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 22px rgba(255, 255, 255, 0.05),
+    0 24px 60px -24px rgba(0, 0, 0, 0.75),
+    0 2px 10px rgba(0, 0, 0, 0.25);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Specular highlight gliding along the top edge, and a gilt hairline. */
+.atelier-nav-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.12) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: atelier-glass-glide 9s ease-in-out infinite;
+}
+.atelier-nav-glass::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(100deg, transparent 10%, rgba(233, 210, 154, 0.55) 40%, rgba(201, 169, 97, 0.15) 60%, transparent 90%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.atelier-nav.is-floating .atelier-nav-glass {
+  opacity: 1;
+  transform: scale(1);
+}
+@keyframes atelier-glass-glide {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+  50% {
+    background-position: -20% 0;
+  }
+}
+
+/* The gold logo, with a sheen that sweeps across it every few seconds. */
+.atelier-logo {
+  display: block;
+  height: 30px;
+  aspect-ratio: 47 / 32;
+  -webkit-mask: url("/Artace-logo.svg") center / contain no-repeat;
+  mask: url("/Artace-logo.svg") center / contain no-repeat;
+  background: linear-gradient(
+    110deg,
+    #8a6a2f 0%,
+    #c9a961 30%,
+    #e9d29a 40%,
+    #fff7dc 47%,
+    #e9d29a 54%,
+    #c9a961 64%,
+    #8a6a2f 100%
+  );
+  background-size: 300% 100%;
+  animation: atelier-logo-shine 5.5s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 768px) {
+  .atelier-logo {
+    height: 46px;
+  }
+  .atelier-nav.is-floating .atelier-logo {
+    height: 36px;
+  }
+}
+@keyframes atelier-logo-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  55%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Bar controls in ivory; gold on hover / when their menu is open. */
+.atelier-nav .nav-ink {
+  color: rgba(244, 239, 230, 0.86);
+  transition: color 0.4s ease;
+}
+.atelier-nav .nav-ink:hover,
+.atelier-nav .nav-ink[aria-expanded="true"] {
+  color: #e9d29a;
+}
+.atelier-nav .nav-ink img {
+  filter: invert(1) brightness(0.95);
+}
+.atelier-nav .nav-badge {
+  background: linear-gradient(120deg, #c9a961, #e9d29a);
+  color: #14110b;
+}
+.atelier-nav .nav-search {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(244, 239, 230, 0.14);
+}
+.atelier-nav .nav-search > svg,
+.atelier-nav .nav-search input,
+.atelier-nav .nav-search > div > span[aria-hidden="true"] {
+  color: rgba(244, 239, 230, 0.72);
+}
+.atelier-nav .nav-currency > div > button {
+  color: rgba(244, 239, 230, 0.86);
+  border-color: rgba(244, 239, 230, 0.18);
+}
+.atelier-nav .nav-currency > div > button svg {
+  color: rgba(244, 239, 230, 0.6);
+}
+
+/* ---- Page ------------------------------------------------------------ */
+/* Fine film grain over the whole page, for depth. */
+.atelier-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Slow-moving warm light behind the hero and the closing section. */
+.atelier-aurora {
+  position: absolute;
+  inset: -20% -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 75% 30%, rgba(201, 169, 97, 0.16), transparent 70%),
+    radial-gradient(35% 30% at 20% 75%, rgba(120, 72, 32, 0.18), transparent 70%);
+  animation: atelier-aurora 18s ease-in-out infinite alternate;
+}
+.atelier-aurora-low {
+  inset: 0;
+  background: radial-gradient(50% 60% at 50% 40%, rgba(201, 169, 97, 0.12), transparent 70%);
+}
+@keyframes atelier-aurora {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.08);
+  }
+}
+
+/* Gallery lighting: a pool of warm light from above a hung work. */
+.atelier-spot {
+  background: radial-gradient(50% 45% at 50% 0%, rgba(240, 218, 160, 0.14), transparent 70%);
+  animation: atelier-spot 7s ease-in-out infinite;
+}
+.atelier-spot-strong {
+  background: radial-gradient(55% 50% at 50% 5%, rgba(240, 218, 160, 0.22), transparent 70%);
+}
+@keyframes atelier-spot {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Gilt frame: a gold-leaf edge, a dark mat, the work. */
+.atelier-frame {
+  position: relative;
+  padding: 1px;
+  background: linear-gradient(135deg, #f1dfa6 0%, #9c7a3c 22%, #e9d29a 48%, #7d5f2a 72%, #d8bd7c 100%);
+  box-shadow:
+    0 50px 90px -40px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.atelier-frame-mat {
+  height: 100%;
+  padding: clamp(10px, 2.2vw, 28px);
+  background: linear-gradient(160deg, #1a1712, #100e0b);
+  box-shadow: inset 0 0 0 1px rgba(201, 169, 97, 0.18), inset 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.atelier-frame-art {
+  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-plate:hover .atelier-frame-art,
+.atelier-plate:focus-visible .atelier-frame-art {
+  transform: scale(1.035);
+}
+.atelier-hero-frame .atelier-frame-mat {
+  padding: clamp(8px, 1.4vw, 18px);
+}
+.atelier-hero-frame .atelier-frame-art {
+  animation: atelier-settle 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes atelier-settle {
   from {
     transform: scale(1.12);
     opacity: 0;
   }
-  /* No opacity here: it eases to the image's own (class-set) opacity. */
   to {
     transform: scale(1);
   }
 }
-.atelier-hero-art {
-  animation: atelier-settle 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+.atelier-hero-ambient {
+  animation: atelier-fade-in 2.4s ease-out both;
+}
+@keyframes atelier-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Oversized outlined numeral behind each work's text. */
+.atelier-numeral {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 169, 97, 0.16);
+}
+.atelier-rule {
+  background: linear-gradient(90deg, #c9a961, rgba(201, 169, 97, 0));
+}
+@keyframes atelier-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 169, 97, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(201, 169, 97, 0);
+  }
+}
+.atelier-pulse {
+  animation: atelier-pulse 2.6s ease-in-out infinite;
+}
+
+/* Buttons: solid gold leaf with a sheen on hover; and an underlined link. */
+.atelier-btn-gold {
+  position: relative;
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #17130c;
+  background: linear-gradient(120deg, #b8924a 0%, #e9d29a 38%, #c9a961 62%, #a7843f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.6),
+    0 14px 34px -14px rgba(201, 169, 97, 0.6);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease;
+}
+.atelier-btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 252, 235, 0.75) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.7),
+    0 22px 44px -16px rgba(201, 169, 97, 0.75);
+}
+.atelier-btn-gold:hover::after,
+.atelier-btn-gold:focus-visible::after {
+  transform: translateX(120%);
+}
+.atelier-link {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 230, 0.78);
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 169, 97, 0.5);
+  text-underline-offset: 10px;
+  transition: color 0.5s ease;
+}
+.atelier-link:hover {
+  color: #e9d29a;
+}
+
+/* Glass panel for the private viewing form. */
+.atelier-glass-card {
+  position: relative;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    rgba(20, 18, 14, 0.45);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(244, 239, 230, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 40px 90px -40px rgba(0, 0, 0, 0.9);
+}
+
+/* Ivory section with a faint warm vignette. */
+.atelier-ivory {
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgba(201, 169, 97, 0.14), transparent 70%),
+    radial-gradient(50% 50% at 100% 100%, rgba(156, 122, 60, 0.1), transparent 70%),
+    #f4efe6;
+}
+
+/* Seal: its ring of text turns, very slowly. */
+.atelier-seal-ring {
+  transform-origin: 100px 100px;
+  animation: atelier-seal-turn 40s linear infinite;
+}
+@keyframes atelier-seal-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Promises ribbon. */
+.atelier-marquee {
+  animation: marquee 48s linear infinite;
+}
+.atelier-marquee:hover {
+  animation-play-state: paused;
 }
 
 @keyframes atelier-breathe {
@@ -648,26 +1050,6 @@ img.protected-image {
   animation: atelier-breathe 3s ease-in-out infinite;
 }
 
-/* Plate: the detail image crossfades in on hover/focus, slowly. */
-.atelier-plate-detail {
-  opacity: 0;
-  transform: scale(1.04);
-  transition:
-    opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.atelier-plate:hover .atelier-plate-detail,
-.atelier-plate:focus-within .atelier-plate-detail {
-  opacity: 1;
-  transform: scale(1);
-}
-.atelier-plate-primary {
-  transition: transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.atelier-plate:hover .atelier-plate-primary {
-  transform: scale(1.03);
-}
-
 /* The global `p { font-family: Inter !important }` rule above would otherwise
    turn the page's serif statements into sans. Scoped to the Atelier page. */
 .atelier-page p.font-display,
@@ -681,6 +1063,25 @@ img.protected-image {
   background-clip: text;
   color: transparent;
 }
+/* Gold type with light travelling across it (the hero title). */
+.atelier-gold-shine {
+  background: linear-gradient(
+    105deg,
+    #9c7a3c 0%,
+    #c9a961 28%,
+    #f6e7b8 42%,
+    #fffaf0 47%,
+    #e9d29a 53%,
+    #c9a961 68%,
+    #8a6a2f 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: atelier-logo-shine 7s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  padding-bottom: 0.08em;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .atelier-reveal,
@@ -689,12 +1090,28 @@ img.protected-image {
     transform: none !important;
     transition: none !important;
   }
-  .atelier-hero-art,
   .atelier-scroll-cue,
-  .atelier-plate-detail,
-  .atelier-plate-primary {
+  .atelier-frame-art,
+  .atelier-hero-ambient,
+  .atelier-logo,
+  .atelier-gold-shine,
+  .atelier-nav,
+  .atelier-nav-row,
+  .atelier-nav-glass,
+  .atelier-nav-glass::before,
+  .atelier-aurora,
+  .atelier-spot,
+  .atelier-pulse,
+  .atelier-seal-ring,
+  .atelier-marquee,
+  .atelier-btn-gold,
+  .atelier-btn-gold::after {
     animation: none !important;
     transition: none !important;
+  }
+  .atelier-logo,
+  .atelier-gold-shine {
+    background-position: 50% 0;
   }
 }
 
