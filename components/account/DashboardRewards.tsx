@@ -28,10 +28,10 @@ const DashboardRewards = () => {
   });
 
   return (
-    <div className="mx-auto max-w-[900px] px-4 py-10 sm:px-6 md:px-12">
-      <h1 className="font-display text-[28px] text-[#1f1f1f] md:text-[36px]">{PROGRAM_NAME}</h1>
+    <section className="rounded-[18px] border border-black/8 bg-white p-5 sm:p-6 md:p-8">
+      <h1 className="font-display text-[26px] leading-tight text-[#1f1f1f] md:text-[32px]">{PROGRAM_NAME}</h1>
 
-      <div className="mt-6 rounded-[18px] border border-[#1f1f1f]/8 bg-[#faf8f4] p-6">
+      <div className="mt-5 rounded-[14px] bg-[#faf8f4] p-5">
         <p className="text-sm text-[#666]">Your balance</p>
         <p className="mt-1 font-display text-[32px] text-[#1f1f1f]">
           {balance === null ? "…" : balance} points
@@ -74,7 +74,7 @@ const DashboardRewards = () => {
           </table>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 
