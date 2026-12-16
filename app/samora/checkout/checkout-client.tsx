@@ -1,9 +1,21 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Gift, Lock, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Gift,
+  Lock,
+  Plus,
+  ShieldCheck,
+  Tag,
+  Truck,
+} from "lucide-react";
+import { POINT_VALUE_INR } from "@/lib/rewards/constants";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import GuestCheckoutNotice from "@/components/checkout/GuestCheckoutNotice";
 import { useCart } from "@/components/cart/CartProvider";
@@ -13,6 +25,7 @@ import ApplyPointsBox from "@/components/checkout/ApplyPointsBox";
 import RedeemGiftCardBox from "@/components/checkout/RedeemGiftCardBox";
 import {
   calculateGiftFee,
+  isEligibleForFreeShipping,
   SAMORA_DEFAULT_ITEM_WEIGHT_GRAMS,
   SAMORA_FREE_SHIPPING_THRESHOLD_INR,
 } from "@/lib/samora/pricing";
@@ -133,11 +146,13 @@ const getPayButtonLabel = (stage: CheckoutStage, isReady: boolean) => {
   if (stage === "creating") return "Preparing Payment...";
   if (stage === "paying") return "Complete Payment in Razorpay";
   if (stage === "verifying") return "Verifying Payment...";
-  return "Pay with Razorpay";
+  return "Pay securely";
 };
 
+const formatInr = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
 const INPUT_CLASS =
-  "min-h-11 w-full rounded-[10px] border border-[#2b2420]/15 bg-[#fbf6ef] px-4 py-3 text-[15px] text-[#2b2420] outline-none transition-colors focus:border-[#c1683d]";
+  "h-11 w-full rounded-[10px] border border-[#2b2420]/15 bg-white/70 px-3.5 text-[15px] text-[#2b2420] outline-none transition-colors placeholder:text-[#8a7c68] focus:border-[#c1683d] focus:bg-white";
 
 export default function SamoraCheckoutPageClient() {
   const router = useRouter();
@@ -161,6 +176,8 @@ export default function SamoraCheckoutPageClient() {
   const [pointsToRedeem, setPointsToRedeem] = useState(0);
   const [giftCardAmount, setGiftCardAmount] = useState(0);
   const [giftCardCode, setGiftCardCode] = useState("");
+  const [isCouponOpen, setIsCouponOpen] = useState(false);
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
 
   const totalWeightGrams = useMemo(
     () =>
@@ -483,6 +500,7 @@ export default function SamoraCheckoutPageClient() {
     if (!couponFromUrl || items.length === 0) return;
     autoAppliedCouponRef.current = true;
     setCouponInput(couponFromUrl);
+    setIsCouponOpen(true);
     handleApplyCoupon(couponFromUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, items.length]);
@@ -505,48 +523,87 @@ export default function SamoraCheckoutPageClient() {
     );
   }
 
+  const pointsDiscount = pointsToRedeem * POINT_VALUE_INR;
+  // Gift card and points come off the same estimate the server will charge.
+  const payableTotal = Math.max(0, orderTotal - giftCardAmount - pointsDiscount);
+  const isPayDisabled =
+    checkoutStage !== "idle" ||
+    !hasCheckoutReadyItems ||
+    !isRazorpayReady ||
+    shippingQuote?.serviceable === false;
+  const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
+  const payLabel = getPayButtonLabel(checkoutStage, isRazorpayReady);
+  const qualifiesForFreeShipping = isEligibleForFreeShipping(subtotal + giftFee);
+  const shippingValue = isCheckingShipping
+    ? "Checking..."
+    : !shippingQuote
+      ? qualifiesForFreeShipping
+        ? "Free"
+        : "Add PIN code"
+      : !shippingQuote.serviceable
+        ? "Not serviceable"
+        : shippingFee
+          ? formatInr(shippingFee)
+          : "Free";
+
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-5 py-10 md:px-10 md:py-14">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+    <main className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-6 sm:px-6 md:px-10 md:pb-14 md:pt-8">
+      {/* One-line header with a step trail: cart is done, this is the last step. */}
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#c1683d]">
+          <nav aria-label="Checkout steps" className="mb-1.5 flex items-center gap-1.5 text-[12.5px] text-[#8a7c68]">
+            <Link href="/samora/cart" className="hover:text-[#2b2420]">Cart</Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="font-medium text-[#2b2420]">Details &amp; payment</span>
+          </nav>
+          <h1 className="font-samora-display text-[30px] leading-none text-[#2b2420] md:text-[38px]">
             Checkout
-          </p>
-          <h1 className="font-samora-display mt-2 text-[32px] text-[#2b2420] md:text-[40px]">
-            Secure Checkout
           </h1>
-          <p className="mt-2 text-[14.5px] text-[#5c5344]">
-            {itemCount} {itemCount === 1 ? "item" : "items"} &middot; INR {subtotal.toLocaleString("en-IN")}
-          </p>
         </div>
         <Link
           href="/samora/cart"
-          className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#5c5344] transition-colors hover:text-[#2b2420]"
+          className="inline-flex min-h-10 items-center gap-1.5 text-[13px] font-medium text-[#5c5344] transition-colors hover:text-[#2b2420]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           Back to cart
         </Link>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
-        <section className="rounded-[20px] border border-[#2b2420]/10 bg-[#fbf6ef] p-6 md:p-8">
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 rounded-full bg-[#f3ead9] p-2">
-              <ShieldCheck className="h-5 w-5 text-[#2b2420]" strokeWidth={1.75} />
-            </div>
-            <div>
-              <h2 className="font-samora-display text-[21px] text-[#2b2420]">Delivery Details</h2>
-              <p className="mt-2 text-[13.5px] leading-[1.6] text-[#5c5344]">
-                Enter your delivery details. Payment is processed securely via Razorpay.
-              </p>
-            </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+        <section className="min-w-0 rounded-[20px] border border-[#2b2420]/10 bg-[#fbf6ef] p-5 md:p-6">
+          <h2 className="text-[15px] font-semibold text-[#2b2420]">Contact</h2>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input
+              type="email"
+              placeholder="Email"
+              aria-label="Email"
+              value={form.email}
+              onChange={handleFieldChange("email")}
+              autoComplete="email"
+              className={INPUT_CLASS}
+            />
+            <input
+              type="tel"
+              placeholder="Phone"
+              aria-label="Phone"
+              value={form.phone}
+              onChange={handleFieldChange("phone")}
+              autoComplete="tel"
+              inputMode="tel"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="mt-3">
+            <GuestCheckoutNotice callbackPath="/samora/checkout" />
           </div>
 
-          <div className="mt-6 space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <h2 className="mt-6 text-[15px] font-semibold text-[#2b2420]">Delivery address</h2>
+          <div className="mt-3 space-y-3">
+            <div className="grid grid-cols-2 gap-3">
               <input
                 type="text"
-                placeholder="First Name"
+                placeholder="First name"
+                aria-label="First name"
                 value={form.firstName}
                 onChange={handleFieldChange("firstName")}
                 autoComplete="given-name"
@@ -554,7 +611,8 @@ export default function SamoraCheckoutPageClient() {
               />
               <input
                 type="text"
-                placeholder="Last Name"
+                placeholder="Last name"
+                aria-label="Last name"
                 value={form.lastName}
                 onChange={handleFieldChange("lastName")}
                 autoComplete="family-name"
@@ -562,26 +620,9 @@ export default function SamoraCheckoutPageClient() {
               />
             </div>
             <input
-              type="email"
-              placeholder="Email"
-              value={form.email}
-              onChange={handleFieldChange("email")}
-              autoComplete="email"
-              className={INPUT_CLASS}
-            />
-            <GuestCheckoutNotice callbackPath="/samora/checkout" />
-            <input
-              type="tel"
-              placeholder="Phone"
-              value={form.phone}
-              onChange={handleFieldChange("phone")}
-              autoComplete="tel"
-              inputMode="tel"
-              className={INPUT_CLASS}
-            />
-            <input
               type="text"
-              placeholder="Address Line 1"
+              placeholder="Address (house no., building, street)"
+              aria-label="Address line 1"
               value={form.address1}
               onChange={handleFieldChange("address1")}
               autoComplete="address-line1"
@@ -589,16 +630,18 @@ export default function SamoraCheckoutPageClient() {
             />
             <input
               type="text"
-              placeholder="Address Line 2 (Optional)"
+              placeholder="Apartment, landmark (optional)"
+              aria-label="Address line 2"
               value={form.address2}
               onChange={handleFieldChange("address2")}
               autoComplete="address-line2"
               className={INPUT_CLASS}
             />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_88px]">
               <input
                 type="text"
                 placeholder="City"
+                aria-label="City"
                 value={form.city}
                 onChange={handleFieldChange("city")}
                 autoComplete="address-level2"
@@ -607,16 +650,16 @@ export default function SamoraCheckoutPageClient() {
               <input
                 type="text"
                 placeholder="State"
+                aria-label="State"
                 value={form.state}
                 onChange={handleFieldChange("state")}
                 autoComplete="address-level1"
                 className={INPUT_CLASS}
               />
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input
                 type="text"
-                placeholder="PIN / ZIP"
+                placeholder="PIN code"
+                aria-label="PIN code"
                 value={form.postcode}
                 onChange={handleFieldChange("postcode")}
                 autoComplete="postal-code"
@@ -625,7 +668,9 @@ export default function SamoraCheckoutPageClient() {
               />
               <input
                 type="text"
-                placeholder="Country Code (IN)"
+                placeholder="IN"
+                aria-label="Country code"
+                title="Two-letter country code, e.g. IN"
                 value={form.country}
                 onChange={(event) => {
                   const next = event.target.value.toUpperCase().slice(0, 2);
@@ -636,184 +681,274 @@ export default function SamoraCheckoutPageClient() {
                 className={`${INPUT_CLASS} uppercase`}
               />
             </div>
-            <textarea
-              placeholder="Order Note (Optional)"
-              value={form.customerNote}
-              onChange={handleFieldChange("customerNote")}
-              className={`${INPUT_CLASS} min-h-[92px]`}
-            />
+
+            {/* Live courier feedback right where the PIN is typed. */}
+            {isCheckingShipping ? (
+              <p className="text-[12.5px] text-[#8a7c68]">Checking delivery to this PIN code...</p>
+            ) : shippingQuote?.serviceable ? (
+              <p className="flex items-center gap-1.5 text-[12.5px] text-[#116329]">
+                <Truck className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Delivering to {shippingQuote.locality || form.postcode}
+                {shippingQuote.estimatedDays
+                  ? ` in ${shippingQuote.estimatedDays.min}-${shippingQuote.estimatedDays.max} days`
+                  : ""}
+              </p>
+            ) : shippingQuote ? (
+              <p className="text-[12.5px] text-[#a63b2d]">
+                {shippingQuote.message || "This PIN code isn't serviceable right now."}
+              </p>
+            ) : null}
+
+            {isNoteOpen || form.customerNote ? (
+              <textarea
+                placeholder="Order note (optional)"
+                aria-label="Order note"
+                value={form.customerNote}
+                onChange={handleFieldChange("customerNote")}
+                rows={2}
+                autoFocus={isNoteOpen && !form.customerNote}
+                className={`${INPUT_CLASS} h-auto min-h-[72px] py-2.5`}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsNoteOpen(true)}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5c5344] hover:text-[#2b2420]"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                Add an order note
+              </button>
+            )}
           </div>
 
           {isGiftOrder ? (
-            <div className="mt-5 flex items-start gap-2.5 rounded-[14px] bg-[#f3ead9] px-4 py-3.5">
+            <div className="mt-5 flex items-start gap-2.5 rounded-[14px] bg-[#f3ead9] px-4 py-3">
               <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#c1683d]" strokeWidth={1.75} />
-              <p className="text-[13.5px] leading-[1.6] text-[#2b2420]">
+              <p className="text-[13px] leading-[1.6] text-[#2b2420]">
                 This order is marked as a gift
                 {giftMessage.trim() ? " with a personalised message" : ""}. It&apos;ll be
                 included with checkout.
               </p>
             </div>
           ) : null}
+        </section>
+
+        {/* Summary stays in view: what you're buying, the total, and the pay button together. */}
+        <aside className="h-fit rounded-[20px] border border-[#2b2420]/10 bg-[#fbf6ef] p-5 sm:p-6 lg:sticky lg:top-28">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-samora-display text-[22px] text-[#2b2420]">Order summary</h2>
+            <span className="text-[13px] text-[#5c5344]">{itemLabel}</span>
+          </div>
+
+          <ul className="mt-4 max-h-[232px] space-y-3 overflow-y-auto pr-1">
+            {items.map((item) => (
+              <li key={item.id} className="flex items-center gap-3">
+                <div className="relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-[10px] bg-[#f3ead9]">
+                  <Image src={item.image} alt={item.title} fill sizes="60px" className="object-cover" />
+                  {item.quantity > 1 ? (
+                    <span className="absolute right-0.5 top-0.5 rounded-full bg-[#2b2420] px-1.5 text-[10.5px] font-semibold leading-[17px] text-white">
+                      {item.quantity}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="line-clamp-2 min-w-0 flex-1 text-[13.5px] leading-snug text-[#2b2420]">
+                  {item.title}
+                </p>
+                <p className="shrink-0 text-[13.5px] font-medium text-[#2b2420]">
+                  {formatInr((item.price || 0) * item.quantity)}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          {/* Codes are tucked behind one-line toggles so they don't push the pay button down. */}
+          <div className="mt-4 border-t border-[#2b2420]/10">
+            <div className="border-b border-[#2b2420]/10 py-3">
+              {appliedCoupon ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef7f0] px-3 py-1 text-[12px] font-semibold text-[#116329]">
+                    <Tag className="h-3.5 w-3.5" />
+                    {appliedCoupon.code.toUpperCase()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponError("");
+                      setCouponInput("");
+                    }}
+                    className="text-[12px] font-semibold text-[#2b2420] underline underline-offset-4"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : isCouponOpen ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(event) => {
+                      setCouponInput(event.target.value);
+                      if (couponError) setCouponError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") void handleApplyCoupon();
+                    }}
+                    placeholder="Coupon code"
+                    aria-label="Coupon code"
+                    autoFocus
+                    className={`${INPUT_CLASS} h-10 flex-1 bg-white`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleApplyCoupon()}
+                    disabled={isApplyingCoupon}
+                    className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#2b2420]/15 bg-white px-4 text-[13.5px] font-semibold text-[#2b2420] transition-colors hover:bg-[#f3ead9] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isApplyingCoupon ? "Applying..." : "Apply"}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsCouponOpen(true)}
+                  className="flex w-full items-center justify-between text-[13.5px] font-medium text-[#2b2420]"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Tag className="h-4 w-4" strokeWidth={1.75} />
+                    Have a coupon code?
+                  </span>
+                  <ChevronDown className="h-4 w-4 text-[#8a7c68]" />
+                </button>
+              )}
+              {couponError ? (
+                <p className="mt-2 text-[13px] leading-5 text-[#a63b2d]">{couponError}</p>
+              ) : null}
+            </div>
+
+            <RedeemGiftCardBox
+              variant="inline"
+              subtotal={subtotal}
+              onAmountChange={(amount, code) => {
+                setGiftCardAmount(amount);
+                setGiftCardCode(code);
+              }}
+            />
+
+            {authStatus === "authenticated" ? (
+              <ApplyPointsBox variant="inline" subtotal={subtotal} onPointsChange={setPointsToRedeem} />
+            ) : null}
+          </div>
+
+          <dl className="mt-4 space-y-2 text-[14px]">
+            <div className="flex items-center justify-between">
+              <dt className="text-[#5c5344]">Subtotal</dt>
+              <dd className="font-medium text-[#2b2420]">{formatInr(subtotal)}</dd>
+            </div>
+            {couponDiscount > 0 ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#5c5344]">Discount ({appliedCoupon?.code.toUpperCase()})</dt>
+                <dd className="text-[#116329]">−{formatInr(couponDiscount)}</dd>
+              </div>
+            ) : appliedCoupon ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#5c5344]">Coupon ({appliedCoupon.code.toUpperCase()})</dt>
+                <dd className="text-[#116329]">Applied at payment</dd>
+              </div>
+            ) : null}
+            {giftCardAmount > 0 ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#5c5344]">Gift card</dt>
+                <dd className="text-[#116329]">−{formatInr(giftCardAmount)}</dd>
+              </div>
+            ) : null}
+            {pointsDiscount > 0 ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#5c5344]">Reward points</dt>
+                <dd className="text-[#116329]">−{formatInr(pointsDiscount)}</dd>
+              </div>
+            ) : null}
+            {giftFee > 0 ? (
+              <div className="flex items-center justify-between">
+                <dt className="text-[#5c5344]">Gift wrapping</dt>
+                <dd className="font-medium text-[#2b2420]">{formatInr(giftFee)}</dd>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between">
+              <dt className="text-[#5c5344]">Shipping</dt>
+              <dd
+                className={
+                  shippingQuote?.serviceable === false
+                    ? "text-[#a63b2d]"
+                    : (shippingQuote?.serviceable && !shippingFee) || (!shippingQuote && qualifiesForFreeShipping)
+                      ? "font-medium text-[#116329]"
+                      : "font-medium text-[#2b2420]"
+                }
+              >
+                {shippingValue}
+              </dd>
+            </div>
+          </dl>
+          {!shippingQuote && !isCheckingShipping && !qualifiesForFreeShipping ? (
+            <p className="mt-1.5 text-[12px] text-[#8a7c68]">
+              Free shipping above {formatInr(SAMORA_FREE_SHIPPING_THRESHOLD_INR)}. Add your PIN code for the exact rate.
+            </p>
+          ) : null}
+
+          <div className="mt-3 flex items-baseline justify-between border-t border-[#2b2420]/10 pt-3">
+            <span className="text-[15px] font-semibold text-[#2b2420]">Total</span>
+            <span className="text-[22px] font-semibold text-[#2b2420]">{formatInr(payableTotal)}</span>
+          </div>
 
           {checkoutError && (
-            <p className="mt-4 rounded-[14px] bg-[#f8ece8] px-4 py-3 text-[13.5px] text-[#a63b2d]">
+            <p role="alert" className="mt-4 rounded-[12px] bg-[#f8ece8] px-3 py-2.5 text-[13px] leading-5 text-[#a63b2d]">
               {checkoutError}
             </p>
           )}
-        </section>
-
-        <aside className="h-fit rounded-[20px] bg-[#f3ead9] p-6 sm:p-7">
-          <div className="rounded-[16px] border border-[#2b2420]/10 bg-[#fbf6ef] px-5 py-5">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] text-[#5c5344]">Subtotal</span>
-                <span className="text-[15px] font-medium text-[#2b2420]">
-                  INR {subtotal.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              {couponDiscount > 0 ? (
-                <div className="flex items-center justify-between">
-                  <span className="text-[14px] text-[#5c5344]">
-                    Discount ({appliedCoupon?.code.toUpperCase()})
-                  </span>
-                  <span className="text-[15px] font-medium text-[#116329]">
-                    &minus;INR {couponDiscount.toLocaleString("en-IN")}
-                  </span>
-                </div>
-              ) : null}
-
-              {giftFee > 0 ? (
-                <div className="flex items-center justify-between">
-                  <span className="text-[14px] text-[#5c5344]">Gift Wrapping</span>
-                  <span className="text-[15px] font-medium text-[#2b2420]">
-                    INR {giftFee.toLocaleString("en-IN")}
-                  </span>
-                </div>
-              ) : null}
-
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] text-[#5c5344]">Shipping (Delhivery)</span>
-                <span className="text-[15px] font-medium text-[#2b2420]">
-                  {isCheckingShipping
-                    ? "Checking..."
-                    : !shippingQuote
-                      ? "Enter PIN below"
-                      : !shippingQuote.serviceable
-                        ? "Not serviceable"
-                        : shippingFee
-                          ? `INR ${shippingFee.toLocaleString("en-IN")}`
-                          : "FREE"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-[#2b2420]/10 pt-2.5">
-                <span className="text-[14.5px] font-semibold text-[#2b2420]">Total</span>
-                <span className="text-[17px] font-semibold text-[#2b2420]">
-                  INR {orderTotal.toLocaleString("en-IN")}
-                </span>
-              </div>
-            </div>
-
-            {shippingQuote?.serviceable && shippingQuote.locality ? (
-              <p className="mt-3 text-[13px] leading-[1.6] text-[#8a7c68]">
-                Delivering to {shippingQuote.locality}
-                {shippingQuote.estimatedDays
-                  ? ` · ${shippingQuote.estimatedDays.min}-${shippingQuote.estimatedDays.max} days`
-                  : ""}
-                {!shippingFee ? ` · free above INR ${SAMORA_FREE_SHIPPING_THRESHOLD_INR.toLocaleString("en-IN")}` : ""}
-              </p>
-            ) : shippingQuote && !shippingQuote.serviceable ? (
-              <p className="mt-3 text-[13px] leading-[1.6] text-[#a63b2d]">
-                {shippingQuote.message || "This PIN code isn't serviceable right now."}
-              </p>
-            ) : (
-              <p className="mt-3 text-[13.5px] leading-[1.6] text-[#8a7c68]">
-                Enter your PIN code in the form to see accurate shipping.
-              </p>
-            )}
-          </div>
-
-          <div className="mt-5 rounded-[16px] border border-[#2b2420]/10 bg-[#fbf6ef] px-5 py-5">
-            <p className="text-[14px] font-semibold text-[#2b2420]">Have a coupon?</p>
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                value={couponInput}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setCouponInput(next);
-                  if (couponError) setCouponError("");
-                  if (appliedCoupon && next.trim().toLowerCase() !== appliedCoupon.code) {
-                    setAppliedCoupon(null);
-                  }
-                }}
-                placeholder="Enter coupon code"
-                className={`${INPUT_CLASS} flex-1`}
-              />
-              <button
-                type="button"
-                onClick={() => handleApplyCoupon()}
-                disabled={isApplyingCoupon}
-                className="inline-flex items-center justify-center rounded-[10px] border border-[#2b2420]/15 bg-white px-5 py-3 text-[13.5px] font-semibold text-[#2b2420] transition-colors hover:bg-[#f3ead9] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isApplyingCoupon ? "Applying..." : "Apply"}
-              </button>
-            </div>
-
-            {appliedCoupon ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-[#eef7f0] px-3 py-1 text-[12px] font-semibold text-[#116329]">
-                  Applied: {appliedCoupon.code}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAppliedCoupon(null);
-                    setCouponError("");
-                    setCouponInput("");
-                  }}
-                  className="text-[12px] font-semibold text-[#2b2420] underline underline-offset-4"
-                >
-                  Remove
-                </button>
-              </div>
-            ) : null}
-
-            {couponError ? <p className="mt-3 text-[13.5px] text-[#a63b2d]">{couponError}</p> : null}
-          </div>
-
-          {authStatus === "authenticated" ? (
-            <ApplyPointsBox subtotal={subtotal} onPointsChange={setPointsToRedeem} />
-          ) : null}
-
-          <RedeemGiftCardBox
-            subtotal={subtotal}
-            onAmountChange={(amount, code) => {
-              setGiftCardAmount(amount);
-              setGiftCardCode(code);
-            }}
-          />
 
           <button
             type="button"
             onClick={handleCheckout}
-            disabled={
-              checkoutStage !== "idle" ||
-              !hasCheckoutReadyItems ||
-              !isRazorpayReady ||
-              shippingQuote?.serviceable === false
-            }
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#c1683d] px-5 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#a8552f] disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isPayDisabled}
+            className="app-press mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c1683d] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[#a8552f] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Lock className="h-4 w-4" strokeWidth={2} />
-            {getPayButtonLabel(checkoutStage, isRazorpayReady)}
+            {payLabel}
           </button>
 
-          <p className="mt-4 text-[13px] leading-[1.6] text-[#8a7c68]">
-            Your payment details are handled by Razorpay. We do not store card or UPI credentials.
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-[#8a7c68]">
+            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Paid via Razorpay. We never store card or UPI details.
           </p>
         </aside>
+      </div>
+
+      {/* Phones: total and pay stay pinned above the tab bar while filling the form. */}
+      <div className="h-[76px] lg:hidden" aria-hidden="true" />
+      <div className="fixed inset-x-0 bottom-[var(--app-bottom-offset)] z-[64] border-t border-[#2b2420]/10 bg-[#fbf6ef] px-4 py-3 shadow-[0_-10px_30px_-14px_rgba(0,0,0,0.2)] lg:hidden">
+        {checkoutError ? (
+          <p role="alert" className="mx-auto mb-2 line-clamp-2 max-w-[640px] text-[12px] leading-4 text-[#a63b2d]">
+            {checkoutError}
+          </p>
+        ) : null}
+        <div className="mx-auto flex max-w-[640px] items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] text-[#8a7c68]">
+              Total · {itemLabel}
+              {!shippingQuote && !qualifiesForFreeShipping ? " · + shipping" : ""}
+            </p>
+            <p className="text-[18px] font-semibold leading-tight text-[#2b2420]">{formatInr(payableTotal)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCheckout}
+            disabled={isPayDisabled}
+            className="app-press inline-flex h-12 items-center gap-2 rounded-full bg-[#c1683d] px-6 text-[15px] font-semibold text-white disabled:opacity-60"
+          >
+            <Lock className="h-4 w-4" strokeWidth={2} />
+            {checkoutStage === "idle" && isRazorpayReady ? "Pay now" : payLabel}
+          </button>
+        </div>
       </div>
     </main>
   );
