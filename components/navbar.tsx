@@ -30,6 +30,9 @@ import {
   Handshake,
   CalendarClock,
   Scroll,
+  Paintbrush,
+  ImageIcon,
+  MessagesSquare,
   type LucideIcon,
 } from "lucide-react";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
@@ -56,6 +59,34 @@ const resourceLinks = [
   { name: "Artace Rewards", href: "/rewards" },
   { name: "Gift Cards", href: "/gift-cards" },
   { name: "Contact", href: "/contact-us" },
+];
+
+const resourceMenuGroups = [
+  {
+    title: "About the studio",
+    links: [
+      { name: "About Us", href: "/about-us" },
+      { name: "Team", href: "/team" },
+      { name: "Exhibition", href: "/exhibition" },
+      { name: "Reviews", href: "/reviews" },
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      { name: "Blogs", href: "/blogs" },
+      { name: "Art Care Guide", href: "/art-care" },
+      { name: "Warli Paintings", href: "/warli-paintings" },
+    ],
+  },
+  {
+    title: "Rewards & help",
+    links: [
+      { name: "Artace Rewards", href: "/rewards" },
+      { name: "Gift Cards", href: "/gift-cards" },
+      { name: "Contact", href: "/contact-us" },
+    ],
+  },
 ];
 
 const roomLinks = [
@@ -209,21 +240,6 @@ const shopMenuGroups = [
   { title: "Subjects & Styles", links: subjectAndStyleShopLinks },
   { title: "Shop by Room", links: roomLinks },
   { title: "More Ways to Shop", links: moreShopLinks },
-];
-
-const shopHighlights = [
-  {
-    title: "Original Hand-Painted Art",
-    body: "Rich texture, visible brushwork, and artist-grade materials in every piece.",
-  },
-  {
-    title: "Custom Sizes Available",
-    body: "Adjust scale, palette, and framing direction to fit your wall properly.",
-  },
-  {
-    title: "Guided by Art Advisors",
-    body: "Shortlist faster with support on placement, sizing, and collection curation.",
-  },
 ];
 
 type MobileMenuSubLink = {
@@ -548,192 +564,185 @@ const Navbar = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isDesktopMenuOpen]);
 
+  // Shared building blocks so every mega menu reads the same way: small
+  // uppercase group titles, compact rows, and one image panel on the right.
+  const menuGroupTitle = (title: string) => (
+    <p className="px-2 font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
+      {title}
+    </p>
+  );
+
+  const menuTextLink = (item: { name: string; href: string }, key?: string) => (
+    <Link
+      key={key ?? item.href + item.name}
+      href={item.href}
+      onClick={closeDesktopMenu}
+      className="group flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-[10px] px-2 py-1.5 font-inter text-[14px] text-[#2c2c2c] transition-colors hover:bg-[#f4efe7] hover:text-black"
+    >
+      <span className="min-w-0 leading-snug">{item.name}</span>
+      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#b0a99f] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
+    </Link>
+  );
+
+  const menuIconLink = (item: {
+    name: string;
+    href: string;
+    tagline: string;
+    icon: LucideIcon;
+    external?: boolean;
+  }) => {
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.name}
+        href={item.href}
+        onClick={closeDesktopMenu}
+        {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className="group flex min-w-0 items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors hover:bg-[#f4efe7]"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f4efe7] text-[#2c2c2c] transition-colors group-hover:bg-white">
+          <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-inter text-[14.5px] font-medium leading-tight text-[#2c2c2c] group-hover:text-black">
+            {item.name}
+          </span>
+          <span className="mt-0.5 line-clamp-2 font-inter text-[12.5px] leading-snug text-[#6b6b6b]">
+            {item.tagline}
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#b0a99f] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
+      </Link>
+    );
+  };
+
+  const menuImagePanel = (panel: {
+    href: string;
+    src: string;
+    alt: string;
+    title: string;
+    body: string;
+    cta: string;
+  }) => (
+    <Link
+      href={panel.href}
+      onClick={closeDesktopMenu}
+      className="group relative min-h-[240px] overflow-hidden rounded-[18px] bg-[#d8d2c8]"
+    >
+      <Image
+        src={panel.src}
+        alt={panel.alt}
+        fill
+        sizes="280px"
+        className="object-cover transition-transform duration-700 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 py-5 text-white">
+        <p className="max-w-[220px] font-display text-[22px] leading-[1.1]">{panel.title}</p>
+        <p className="mt-2 font-inter text-[13px] leading-[1.55] text-white/80">{panel.body}</p>
+        <span className="mt-3 inline-flex items-center gap-1.5 font-inter text-[13.5px] font-medium">
+          {panel.cta}
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </span>
+      </div>
+    </Link>
+  );
+
+  const menuCardHeader = (title: string, link?: { label: string; href: string }) => (
+    <div className="flex items-center justify-between gap-4 px-2">
+      <p className="font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
+        {title}
+      </p>
+      {link ? (
+        <Link
+          href={link.href}
+          onClick={closeDesktopMenu}
+          className="inline-flex items-center gap-1 whitespace-nowrap font-inter text-[13px] font-medium text-[#2a2a2a] hover:underline"
+        >
+          {link.label}
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+      ) : null}
+    </div>
+  );
+
   const renderDesktopMenu = () => {
     if (openDesktopMenu === "collections") {
       return (
-        <div className="grid grid-cols-[250px_minmax(0,1fr)_300px] items-stretch gap-8">
-          <div className="flex flex-col justify-between rounded-[18px] bg-white px-6 py-6">
-            <div>
-              <p className="font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
-                Painting Collections
-              </p>
-              <h3 className="mt-4 font-display text-[28px] leading-[1.08] text-[#2a2a2a]">
-                Explore all collections.
-              </h3>
-              <p className="mt-4 font-inter text-[15px] leading-[1.75] text-[#626262]">
-                Choose a collection first, then refine the piece for your room.
-              </p>
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] items-stretch gap-6">
+          <section className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
+            {menuCardHeader("Painting collections", { label: "View all", href: "/shop" })}
+            <div className="mt-2 grid grid-cols-3 gap-x-4 gap-y-0.5">
+              {collectionLinks.map((item) => menuTextLink(item))}
             </div>
-
-            <Link
-              href="/shop"
-              onClick={closeDesktopMenu}
-              className="mt-6 inline-flex items-center gap-2 font-inter text-[14px] font-medium text-[#2a2a2a] transition-colors hover:text-black"
-            >
-              View all collections
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-6 rounded-[18px] border border-black/6 bg-white px-6 py-5">
-            {collectionLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={closeDesktopMenu}
-                className="group flex items-center justify-between gap-4 border-b border-[#ebe5dc] py-3.5 last:border-b-0"
-              >
-                <p className="font-inter text-[16px] font-medium leading-[1.35] text-[#2c2c2c] transition-colors group-hover:text-black">
-                  {item.name}
-                </p>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[#8a8a8a] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
-              </Link>
-            ))}
-          </div>
-
-          <div className="relative overflow-hidden rounded-[18px] bg-[#d8d2c8]">
-            <Image
-              src="/radha-krishna-collection-bg.webp"
-              alt="Handmade painting collections"
-              fill
-              sizes="300px"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/84 via-black/42 to-black/10 px-6 py-6 text-white">
-              <div className="flex h-full flex-col justify-end">
-                <p className="max-w-[220px] font-display text-[24px] leading-[1.08]">
-                  Find the right collection faster.
-                </p>
-                <p className="mt-3 max-w-[240px] font-inter text-[14px] leading-[1.65] text-white/82">
-                  Start with a theme, then tailor size and finish for your space.
-                </p>
-              </div>
-            </div>
-          </div>
+          </section>
+          {menuImagePanel({
+            href: "/shop",
+            src: "/radha-krishna-collection-bg.webp",
+            alt: "Handmade painting collections",
+            title: "Find the right collection faster.",
+            body: "Start with a theme, then tailor size and finish for your space.",
+            cta: "Browse all collections",
+          })}
         </div>
       );
     }
 
     if (openDesktopMenu === "shop") {
       return (
-        <div className="grid grid-cols-[minmax(0,1fr)_240px] items-start gap-6">
-          <div className="rounded-[18px] border border-black/6 bg-white px-6 py-5">
-            <div className="flex items-end justify-between gap-6 border-b border-[#ebe5dc] pb-4">
-              <div>
-                <h3 className="font-display text-[28px] leading-[1.08] text-[#2a2a2a]">
-                  Shop Art by Category.
-                </h3>
-                <p className="mt-3 max-w-[520px] font-inter text-[14px] leading-[1.7] text-[#626262]">
-                  Start with a subject, room, or buying path. This menu is grouped so
-                  new categories can be added without crowding the viewport.
-                </p>
-              </div>
-              <Link
-                href="/shop"
-                onClick={closeDesktopMenu}
-                className="inline-flex items-center gap-2 whitespace-nowrap font-inter text-[14px] font-medium text-[#2a2a2a] transition-colors hover:text-black"
-              >
-                Shop all art
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="grid gap-5 pt-5 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] items-stretch gap-6">
+          <section className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
+            {menuCardHeader("Shop art", { label: "Shop all art", href: "/shop" })}
+            <div className="mt-3 grid grid-cols-4 gap-4">
               {shopMenuGroups.map((group) => (
-                <section key={group.title} className="min-w-0">
-                  <p className="font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
-                    {group.title}
-                  </p>
-                  <div className="mt-3 grid gap-1">
-                    {group.links.map((item) => (
-                      <Link
-                        key={`${group.title}-${item.name}`}
-                        href={item.href}
-                        onClick={closeDesktopMenu}
-                        className="group flex min-h-10 items-center justify-between gap-3 rounded-[10px] px-3 py-2 font-inter text-[14px] font-medium leading-[1.35] text-[#2c2c2c] transition-colors hover:bg-[#f4efe7] hover:text-black"
-                      >
-                        <span className="min-w-0">{item.name}</span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-[#8a8a8a] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
-                      </Link>
-                    ))}
+                <div key={group.title} className="min-w-0">
+                  {menuGroupTitle(group.title)}
+                  <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)] gap-0.5">
+                    {group.links
+                      // "Shop all art" already sits in the header.
+                      .filter((item) => item.href !== "/shop")
+                      .map((item) => menuTextLink(item, `${group.title}-${item.name}`))}
                   </div>
-                </section>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="grid gap-3">
-            {shopHighlights.map((item) => (
-              <div key={item.title} className="rounded-[14px] bg-white px-4 py-3">
-                <p className="font-inter text-[13px] font-medium text-[#2c2c2c]">
-                  {item.title}
-                </p>
-                <p className="mt-1 font-inter text-[12px] leading-[1.5] text-[#6b6b6b]">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
+          </section>
+          {menuImagePanel({
+            href: "/shop",
+            src: "/buddha-lifestyle.webp",
+            alt: "Original hand-painted art in a living room",
+            title: "Original, hand-painted art.",
+            body: "Custom sizes available, with art advisors to help you choose.",
+            cta: "Shop all art",
+          })}
         </div>
       );
     }
 
     if (openDesktopMenu === "customOrders") {
       return (
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-stretch gap-8">
-          <div className="rounded-[18px] border border-black/6 bg-white px-6 py-5">
-            <div className="border-b border-[#ebe5dc] pb-4">
-              <h3 className="font-display text-[28px] leading-[1.08] text-[#2a2a2a]">
-                Commission something made for you.
-              </h3>
-              <p className="mt-3 max-w-[520px] font-inter text-[14px] leading-[1.7] text-[#626262]">
-                Work with our artists on a bespoke concept, or turn a favorite photo into a
-                hand-painted portrait.
-              </p>
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] items-stretch gap-6">
+          <section className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
+            {menuCardHeader("Custom orders")}
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-0.5">
+              {menuIconLink({ ...customOrdersLinks[0], icon: Paintbrush })}
+              {menuIconLink({ ...customOrdersLinks[1], icon: ImageIcon })}
+              {menuIconLink({
+                name: "Talk to an Art Advisor",
+                href: "https://cal.com/artace-studio",
+                tagline: "Book a free call to plan size, palette and placement for your piece.",
+                icon: MessagesSquare,
+                external: true,
+              })}
             </div>
-
-            <div className="grid gap-4 pt-5 sm:grid-cols-2">
-              {customOrdersLinks.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={closeDesktopMenu}
-                  className="group rounded-[14px] border border-[#ebe5dc] bg-[#f4efe7] px-5 py-5 transition-colors hover:bg-[#ede5d9]"
-                >
-                  <p className="font-inter text-[16px] font-medium text-[#2c2c2c]">
-                    {item.name}
-                  </p>
-                  <p className="mt-2 font-inter text-[14px] leading-[1.6] text-[#6b6b6b]">
-                    {item.tagline}
-                  </p>
-                  <div className="mt-4 inline-flex items-center gap-2 font-inter text-[14px] font-medium text-[#2c2c2c]">
-                    Explore
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative overflow-hidden rounded-[18px] bg-[#d8d2c8]">
-            <Image
-              src="/journal-img.webp"
-              alt="Custom commissioned artwork"
-              fill
-              sizes="300px"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-6 py-6 text-white">
-              <div className="flex h-full flex-col justify-end">
-                <p className="max-w-[220px] font-display text-[24px] leading-[1.08]">
-                  Made to your exact vision.
-                </p>
-                <p className="mt-3 max-w-[240px] font-inter text-[14px] leading-[1.65] text-white/82">
-                  Share a concept or a photo — our artists take it from there.
-                </p>
-              </div>
-            </div>
-          </div>
+          </section>
+          {menuImagePanel({
+            href: "/custom-order",
+            src: "/journal-img.webp",
+            alt: "Custom commissioned artwork",
+            title: "Made to your exact vision.",
+            body: "Share a concept or a photo, and our artists take it from there.",
+            cta: "Start a custom order",
+          })}
         </div>
       );
     }
@@ -743,113 +752,47 @@ const Navbar = () => {
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_280px] items-stretch gap-6">
           {businessMenuGroups.map((group) => (
             <section key={group.title} className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
-              <p className="px-2 font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b746a]">
-                {group.title}
-              </p>
+              {menuGroupTitle(group.title)}
               <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-0.5">
-                {group.links.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={closeDesktopMenu}
-                      className="group flex min-w-0 items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors hover:bg-[#f4efe7]"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f4efe7] text-[#2c2c2c] transition-colors group-hover:bg-white">
-                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-inter text-[14.5px] font-medium leading-tight text-[#2c2c2c] group-hover:text-black">
-                          {item.name}
-                        </span>
-                        <span className="mt-0.5 line-clamp-2 font-inter text-[12.5px] leading-snug text-[#6b6b6b]">
-                          {item.tagline}
-                        </span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[#b0a99f] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
-                    </Link>
-                  );
-                })}
+                {group.links.map((item) => menuIconLink(item))}
               </div>
             </section>
           ))}
-
-          <Link
-            href="/trade"
-            onClick={closeDesktopMenu}
-            className="group relative min-h-[240px] overflow-hidden rounded-[18px] bg-[#d8d2c8]"
-          >
-            <Image
-              src="/corporate-bulk-orders-bg.webp"
-              alt="Artwork for offices and hospitality projects"
-              fill
-              sizes="280px"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 py-5 text-white">
-              <p className="max-w-[220px] font-display text-[22px] leading-[1.1]">
-                Art for every project you design.
-              </p>
-              <p className="mt-2 font-inter text-[13px] leading-[1.55] text-white/80">
-                Trade pricing for designers, architects & hospitality.
-              </p>
-              <span className="mt-3 inline-flex items-center gap-1.5 font-inter text-[13.5px] font-medium">
-                Explore the Trade Program
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </span>
-            </div>
-          </Link>
+          {menuImagePanel({
+            href: "/trade",
+            src: "/corporate-bulk-orders-bg.webp",
+            alt: "Artwork for offices and hospitality projects",
+            title: "Art for every project you design.",
+            body: "Trade pricing for designers, architects & hospitality.",
+            cta: "Explore the Trade Program",
+          })}
         </div>
       );
     }
 
     if (openDesktopMenu === "resources") {
       return (
-        <div className="grid grid-cols-[minmax(0,1fr)_300px] items-stretch gap-8">
-          <div className="rounded-[18px] border border-black/6 bg-white px-6 py-5">
-            <div className="border-b border-[#ebe5dc] pb-4">
-              <h3 className="font-display text-[28px] leading-[1.08] text-[#2a2a2a]">
-                Learn, explore, and contact the studio.
-              </h3>
-            </div>
-
-            <div className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-              {resourceLinks.map((resource) => (
-                <Link
-                  key={resource.name}
-                  href={resource.href}
-                  onClick={closeDesktopMenu}
-                  className="group flex items-center justify-between gap-3 rounded-[16px] bg-[#faf8f4] px-5 py-4 transition-colors hover:bg-[#f4efe7]"
-                >
-                  <p className="font-inter text-[15px] font-medium text-[#2c2c2c]">
-                    {resource.name}
-                  </p>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[#8a8a8a] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#2c2c2c]" />
-                </Link>
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] items-stretch gap-6">
+          <section className="min-w-0 rounded-[18px] border border-black/6 bg-white px-4 py-4">
+            <div className="grid grid-cols-3 gap-4">
+              {resourceMenuGroups.map((group) => (
+                <div key={group.title} className="min-w-0">
+                  {menuGroupTitle(group.title)}
+                  <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)] gap-0.5">
+                    {group.links.map((item) => menuTextLink(item))}
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="relative overflow-hidden rounded-[18px] bg-[#d8d2c8]">
-            <Image
-              src="/journal-img.webp"
-              alt="Artace resources and journal"
-              fill
-              sizes="300px"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/58 via-black/12 to-transparent px-6 py-6 text-white">
-              <div className="flex h-full flex-col justify-end">
-                <p className="font-inter text-[11px] font-medium uppercase tracking-[0.16em] text-white/72">
-                  Art Journal
-                </p>
-                <p className="mt-3 max-w-[220px] font-display text-[24px] leading-[1.08]">
-                  Practical guidance for collecting and styling art.
-                </p>
-              </div>
-            </div>
-          </div>
+          </section>
+          {menuImagePanel({
+            href: "/blogs",
+            src: "/journal-img.webp",
+            alt: "Artace resources and journal",
+            title: "Practical guidance for collecting art.",
+            body: "Styling, sizing and care advice from the studio.",
+            cta: "Read the journal",
+          })}
         </div>
       );
     }

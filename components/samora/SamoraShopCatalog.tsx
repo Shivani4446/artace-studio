@@ -23,7 +23,16 @@ const pillClass = (active: boolean) =>
 
 const SamoraShopCatalog = ({ products }: { products: SamoraProduct[] }) => {
   const searchParams = useSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  // Seeded from ?category= so the navbar's Shop menu can deep-link a category,
+  // and re-synced when that param changes while this page stays mounted
+  // (picking another category from the menu while already on /samora/shop).
+  const categoryParam = searchParams.get("category");
+  const [selectedCategory, setSelectedCategory] = useState(() => categoryParam ?? "all");
+  const [syncedCategoryParam, setSyncedCategoryParam] = useState(categoryParam);
+  if (categoryParam !== syncedCategoryParam) {
+    setSyncedCategoryParam(categoryParam);
+    setSelectedCategory(categoryParam ?? "all");
+  }
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   // Seeded from ?q= so a search from the navbar (any Samora page) lands here
   // pre-filtered — same param name Artace's own /search already uses.
