@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ARTIST_DASHBOARD_LINKS } from "@/lib/artists/dashboard";
+import { ARTIST_DASHBOARD_LINKS, ARTIST_DASHBOARD_URL } from "@/lib/artists/dashboard";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -54,7 +54,6 @@ const resourceLinks = [
   { name: "Exhibition", href: "/exhibition" },
   { name: "Blogs", href: "/blogs" },
   { name: "Art Care Guide", href: "/art-care" },
-  { name: "Warli Paintings", href: "/warli-paintings" },
   { name: "Reviews", href: "/reviews" },
   { name: "Artace Rewards", href: "/rewards" },
   { name: "Gift Cards", href: "/gift-cards" },
@@ -76,7 +75,6 @@ const resourceMenuGroups = [
     links: [
       { name: "Blogs", href: "/blogs" },
       { name: "Art Care Guide", href: "/art-care" },
-      { name: "Warli Paintings", href: "/warli-paintings" },
     ],
   },
   {
@@ -1177,6 +1175,25 @@ const Navbar = ({ tone = "default", floating = false }: NavbarProps) => {
                       Sign Up
                     </Link>
                   </div>
+
+                  <div className="mt-3 border-t border-black/8 pt-3">
+                    <a
+                      href={`${ARTIST_DASHBOARD_URL}/`}
+                      onClick={closeAccountMenu}
+                      className="group flex items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-[#1f1f1f] transition-colors hover:bg-[#f4efe7]"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f4efe7] text-[#7a5b2e] transition-colors group-hover:bg-white">
+                          <Palette className="h-4 w-4" />
+                        </span>
+                        <span className="flex flex-col leading-tight">
+                          Artist Login
+                          <span className="text-[12px] font-normal text-[#7a7368]">For Artace artists</span>
+                        </span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-[#7a7368] transition-transform group-hover:translate-x-0.5" />
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
@@ -1432,6 +1449,14 @@ const Navbar = ({ tone = "default", floating = false }: NavbarProps) => {
                       >
                         Sign Up
                       </Link>
+                      <a
+                        href={`${ARTIST_DASHBOARD_URL}/`}
+                        onClick={closeMobileMenu}
+                        className="col-span-2 inline-flex items-center justify-center gap-2 rounded-[12px] border border-black/10 px-3 py-3 text-center font-inter text-[15px] font-medium text-[#333333] transition-colors hover:bg-[#f7f7f7]"
+                      >
+                        <Palette className="h-4 w-4 text-[#7a5b2e]" />
+                        Artist Login
+                      </a>
                     </div>
                   )
                 ) : null}

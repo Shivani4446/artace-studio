@@ -26,6 +26,7 @@ const COLLECTION_LINK_ITEMS: CollectionLinkItem[] = [
   { name: "Modern & Contemporary", categorySlug: "modern-contemporary-paintings" },
   { name: "Monochrome", categorySlug: "monochrome-paintings" },
   { name: "Minimal Aesthetic", categorySlug: "minimal-aesthetic-paintings" },
+  { name: "Warli Paintings", categorySlug: "warli-paintings" },
 ];
 
 const COLLECTION_THEME_MAP: Record<string, CollectionTheme> = {
@@ -121,6 +122,7 @@ export const collectionLinkItems = COLLECTION_LINK_ITEMS;
 // next.config.ts redirects the /collections/<slug> URL to it.
 const STANDALONE_COLLECTION_PATHS: Record<string, string> = {
   atelier: "/atelier-collection",
+  "warli-paintings": "/warli-paintings",
 };
 
 export const getCollectionHref = (categorySlug: string) =>

@@ -24,6 +24,7 @@ const footerSections: FooterSection[] = [
         label: "Landscape & Cityscape",
         href: getCollectionHref("landscapes-cityscapes-paintings"),
       },
+      { label: "Warli Paintings", href: "/warli-paintings" },
     ],
   },
 {
@@ -73,7 +74,6 @@ const footerSections: FooterSection[] = [
       { label: "About Us", href: "/about-us" },
       { label: "Team", href: "/team" },
       { label: "Painting Categories", href: "/collections" },
-      { label: "Warli Paintings", href: "/warli-paintings" },
     ],
   },
   {
@@ -84,6 +84,7 @@ const footerSections: FooterSection[] = [
       { label: "Cancellation Policy", href: "/cancellation-policy" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms of Use", href: "/terms-of-use" },
+      { label: "LLM Info", href: "/llm-info" },
     ],
   },
 ];

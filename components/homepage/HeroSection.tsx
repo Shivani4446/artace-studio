@@ -2,7 +2,7 @@ import React from "react";
 import Image, { getImageProps } from "next/image";
 import { preload } from "react-dom";
 import Link from "next/link";
-import { ArrowRight, ShoppingCart } from "lucide-react";
+import { ArrowRight, ShoppingCart, Star } from "lucide-react";
 import HeroPriceAnchor from "./HeroPriceAnchor";
 
 const HERO_ALT =
@@ -57,6 +57,21 @@ const HeroSection = () => {
         <div className="relative z-10 h-full w-full">
           <div className="mx-auto flex h-full w-full max-w-[1440px] items-start px-6 pb-10 pt-16 md:items-center md:px-12 md:pb-0 md:pt-0">
             <div className="w-full text-left text-white md:w-[70%] lg:w-[64%]">
+              <Link
+                href="/reviews"
+                className="hero-rise mb-4 inline-flex items-center gap-2 rounded-full bg-black/30 py-1 pl-1 pr-3 text-[12px] font-medium text-white/90 ring-1 ring-white/15 backdrop-blur-sm transition-colors hover:bg-black/45 md:mb-5 md:text-[13px]"
+                aria-label="Rated 4.9 stars on Google. Read our reviews"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white">
+                  <Image src="/google-logo.png" alt="" width={14} height={14} className="h-3.5 w-3.5" />
+                </span>
+                <span className="flex items-center gap-0.5" aria-hidden="true">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star key={index} className="h-3 w-3 fill-[#FBBC05] text-[#FBBC05]" />
+                  ))}
+                </span>
+                Rated 4.9 stars on Google
+              </Link>
               <h1 className="font-display text-[36px] leading-[1.1] md:text-[56px]">
                 <span className="block md:whitespace-nowrap">Handcrafted Canvas Paintings,</span>
                 <span className="block md:whitespace-nowrap">Bespoke to Your Vision</span>
@@ -68,18 +83,23 @@ const HeroSection = () => {
               </p>
               <HeroPriceAnchor />
               <div className="mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <Link data-snow-ledge
+                <Link
+                  data-snow-ledge
                   href="/shop"
-                  className="inline-flex w-full items-center justify-center gap-3 rounded-md bg-white px-8 py-3 text-[17px] font-medium text-[#2f2f2f] transition-colors hover:bg-[#efefef] sm:w-auto sm:text-[18px]"
+                  className="hero-cta hero-cta-primary hero-rise group inline-flex w-full items-center justify-center gap-3 rounded-md bg-white px-8 py-3 text-[17px] font-medium text-[#2f2f2f] sm:w-auto sm:text-[18px]"
+                  style={{ animationDelay: "120ms" }}
                 >
-                  Shop Now
-                  <ShoppingCart className="h-4 w-4" strokeWidth={2} />
+                  <span className="relative">Shop Now</span>
+                  <ShoppingCart className="hero-cta-cart relative h-4 w-4" strokeWidth={2} />
                 </Link>
-                <Link data-snow-ledge
+                <Link
+                  data-snow-ledge
                   href="/custom-order"
-                  className="inline-flex w-full items-center justify-center rounded-md border border-white/80 px-7 py-3 text-[17px] font-medium text-white transition-colors hover:bg-white/10 sm:w-auto sm:text-[18px]"
+                  className="hero-cta hero-cta-ghost hero-rise group inline-flex w-full items-center justify-center rounded-md border border-white/80 px-7 py-3 text-[17px] font-medium text-white sm:w-auto sm:text-[18px]"
+                  style={{ animationDelay: "240ms" }}
                 >
-                  Have a Custom Order
+                  <span className="relative">Have a Custom Order</span>
+                  <ArrowRight className="hero-cta-arrow relative h-4 w-4" strokeWidth={2} />
                 </Link>
               </div>
             </div>

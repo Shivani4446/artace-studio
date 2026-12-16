@@ -101,6 +101,12 @@ const nextConfig: NextConfig = {
         destination: "/atelier-collection",
         permanent: true,
       },
+      // Warli also has its own page (app/warli-paintings).
+      {
+        source: "/collections/warli-paintings",
+        destination: "/warli-paintings",
+        permanent: true,
+      },
     ];
   },
   images: {
