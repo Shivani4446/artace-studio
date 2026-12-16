@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import AddToCartButton from "@/components/cart/AddToCartButton";
+import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { inter } from "@/lib/fonts";
 
 const FALLBACK_PRODUCT_IMAGE = "/images/product-ship.png";
@@ -24,6 +25,7 @@ type FeaturedProductCard = {
 const ShopBestsellers = () => {
   const [products, setProducts] = useState<FeaturedProductCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { formatPrice } = useCurrency();
 
   useEffect(() => {
     let isActive = true;
@@ -104,6 +106,11 @@ const ShopBestsellers = () => {
                     <p className="line-clamp-2 font-inter text-[12px] text-[#666666] sm:text-[14px]">
                       {product.subtitle}
                     </p>
+                    {product.price !== null ? (
+                      <p className="font-inter text-[14px] font-medium text-[#2C2C2C] sm:text-[16px]">
+                        {formatPrice(product.price)}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -114,6 +121,7 @@ const ShopBestsellers = () => {
                     title={product.title}
                     image={product.image}
                     subtitle={product.subtitle}
+                    price={product.price ?? undefined}
                     className="origin-top-left scale-[0.88] self-start sm:scale-100"
                   />
                 </div>
