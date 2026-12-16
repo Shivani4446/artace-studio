@@ -27,13 +27,17 @@ export const hidesMobileTabBar = (path: string) =>
 
 const SHOP_PREFIXES = ["/shop", "/collections", "/rooms", "/search", "/atelier-collection", "/original-"];
 
-const Badge = ({ count }: { count: number }) => {
+const Badge = ({ count, gold = false }: { count: number; gold?: boolean }) => {
   // Re-keying on the count replays the pop animation on every change.
   if (count <= 0) return null;
   return (
     <span
       key={count}
-      className="app-badge-pop absolute -right-2 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#b4452f] px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white"
+      className={`app-badge-pop absolute -right-2 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none ring-2 ${
+        gold
+          ? "bg-gradient-to-br from-[#e9d29a] to-[#b8924a] text-[#14110b] ring-[#0b0a08]"
+          : "bg-[#b4452f] text-white ring-white"
+      }`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -59,6 +63,9 @@ export default function MobileTabBar() {
   }, [itemCount, mounted]);
 
   if (hidesMobileTabBar(pathname)) return null;
+
+  // The Atelier is dark, ivory and gold; the bar follows it there.
+  const isAtelier = pathname === "/atelier-collection";
 
   const tabs: Tab[] = [
     { label: "Home", href: "/", icon: House, isActive: (p) => p === "/" },
@@ -94,7 +101,11 @@ export default function MobileTabBar() {
     <nav
       data-mobile-tabbar
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-[65] border-t border-black/[0.06] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className={`fixed inset-x-0 bottom-0 z-[65] pb-[env(safe-area-inset-bottom)] md:hidden ${
+        isAtelier
+          ? "border-t border-[#c9a961]/25 bg-[#0b0a08]/90 shadow-[0_-18px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          : "border-t border-black/[0.06] bg-white"
+      }`}
     >
       <ul className="mx-auto flex h-[62px] max-w-[520px] items-stretch justify-around px-1">
         {tabs.map((tab) => {
@@ -109,20 +120,36 @@ export default function MobileTabBar() {
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute top-0 h-[3px] w-7 rounded-b-full bg-[#1f1b16] transition-all duration-300 ${
+                  className={`absolute top-0 h-[3px] w-7 rounded-b-full transition-all duration-300 ${
+                    isAtelier ? "bg-gradient-to-r from-[#b8924a] via-[#f1dfa6] to-[#b8924a]" : "bg-[#1f1b16]"
+                  } ${
                     active ? "opacity-100" : "scale-x-0 opacity-0"
                   }`}
                 />
                 <span className="relative">
                   <Icon
-                    className={`h-[23px] w-[23px] transition-colors ${active ? "text-[#1f1b16]" : "text-[#8a8378]"}`}
+                    className={`h-[23px] w-[23px] transition-colors ${
+                      isAtelier
+                        ? active
+                          ? "text-[#e9d29a]"
+                          : "text-[#f4efe6]/55"
+                        : active
+                          ? "text-[#1f1b16]"
+                          : "text-[#8a8378]"
+                    }`}
                     strokeWidth={active ? 2.1 : 1.7}
                   />
-                  {tab.badge ? <Badge count={tab.badge} /> : null}
+                  {tab.badge ? <Badge count={tab.badge} gold={isAtelier} /> : null}
                 </span>
                 <span
                   className={`text-[10.5px] leading-none tracking-[0.01em] ${
-                    active ? "font-semibold text-[#1f1b16]" : "font-medium text-[#8a8378]"
+                    isAtelier
+                      ? active
+                        ? "font-semibold text-[#e9d29a]"
+                        : "font-medium text-[#f4efe6]/55"
+                      : active
+                        ? "font-semibold text-[#1f1b16]"
+                        : "font-medium text-[#8a8378]"
                   }`}
                 >
                   {tab.label}
