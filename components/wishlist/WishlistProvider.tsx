@@ -28,6 +28,8 @@ type WishlistContextValue = {
   removeItem: (id: WishlistItem["id"]) => void;
   clearWishlist: () => void;
   isInWishlist: (id: WishlistItem["id"]) => boolean;
+  // False until the saved list has been read from localStorage.
+  isHydrated: boolean;
 };
 
 const STORAGE_KEY = "artace-wishlist";
@@ -56,14 +58,22 @@ const parseStoredWishlist = (value: string | null): WishlistItem[] => {
 };
 
 export const WishlistProvider = ({ children }: { children: React.ReactNode }) => {
-  const [items, setItems] = useState<WishlistItem[]>(() => {
-    if (typeof window === "undefined") return [];
-    return parseStoredWishlist(window.localStorage.getItem(STORAGE_KEY));
-  });
+  // Start empty on both server and client, then load from localStorage after
+  // mount (same pattern as CartProvider). Reading storage in the initializer
+  // made the navbar's wishlist badge differ from the server HTML and broke
+  // hydration on every page whenever the wishlist was non-empty.
+  const [items, setItems] = useState<WishlistItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    setItems(parseStoredWishlist(window.localStorage.getItem(STORAGE_KEY)));
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+  }, [items, isHydrated]);
 
   const addItem = useCallback((product: WishlistProduct) => {
     setItems((prevItems) => {
@@ -94,8 +104,9 @@ export const WishlistProvider = ({ children }: { children: React.ReactNode }) =>
       removeItem,
       clearWishlist,
       isInWishlist,
+      isHydrated,
     }),
-    [items, addItem, removeItem, clearWishlist, isInWishlist]
+    [items, addItem, removeItem, clearWishlist, isInWishlist, isHydrated]
   );
 
   return (

@@ -10,12 +10,17 @@ import { useWishlist } from "@/components/wishlist/WishlistProvider";
 const SamoraWishlistClient = () => {
   const { addItem } = useCart();
   const currency = useCurrency();
-  const { items: allItems, removeItem } = useWishlist();
+  const { items: allItems, removeItem, isHydrated } = useWishlist();
 
   // The wishlist is shared across both storefronts (same account, same
   // localStorage list) — scope this page to Samora items only, the same way
   // the navbar's wishlist count does.
   const items = allItems.filter((item) => item.href?.startsWith("/samora/shop/"));
+
+  // Saved list loads from localStorage after mount; avoid flashing "empty".
+  if (!isHydrated) {
+    return <main className="min-h-[65vh]" aria-busy="true" />;
+  }
 
   if (items.length === 0) {
     return (
