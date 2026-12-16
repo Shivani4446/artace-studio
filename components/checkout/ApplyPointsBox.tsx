@@ -6,9 +6,16 @@ import { MIN_REDEMPTION_POINTS, POINT_VALUE_INR, PROGRAM_NAME } from "@/lib/rewa
 type ApplyPointsBoxProps = {
   subtotal: number;
   onPointsChange: (points: number) => void;
+  // "inline" renders as a divided row inside an existing summary card.
+  variant?: "card" | "inline";
 };
 
-const ApplyPointsBox = ({ subtotal, onPointsChange }: ApplyPointsBoxProps) => {
+const WRAPPER_CLASSES = {
+  card: "mt-5 rounded-[18px] border border-[#1f1f1f]/8 bg-white px-5 py-5",
+  inline: "border-b border-[#ece8e1] py-3",
+};
+
+const ApplyPointsBox = ({ subtotal, onPointsChange, variant = "card" }: ApplyPointsBoxProps) => {
   const [balance, setBalance] = useState<number | null>(null);
   const [applied, setApplied] = useState(false);
   const [pointsInput, setPointsInput] = useState(0);
@@ -33,8 +40,15 @@ const ApplyPointsBox = ({ subtotal, onPointsChange }: ApplyPointsBoxProps) => {
   const maxRedeemable = Math.min(balance, Math.floor(subtotal));
 
   if (balance < MIN_REDEMPTION_POINTS) {
+    if (variant === "inline") {
+      return (
+        <p className={`${WRAPPER_CLASSES.inline} text-[12.5px] text-[#6f685e]`}>
+          {PROGRAM_NAME}: {balance} points. Earn {MIN_REDEMPTION_POINTS - balance} more to redeem.
+        </p>
+      );
+    }
     return (
-      <div className="mt-5 rounded-[18px] border border-[#1f1f1f]/8 bg-white px-5 py-5">
+      <div className={WRAPPER_CLASSES[variant]}>
         <p className="text-sm font-semibold text-[#1f1f1f]">{PROGRAM_NAME}</p>
         <p className="mt-2 text-sm text-[#666]">
           You have {balance} points — earn {MIN_REDEMPTION_POINTS - balance} more to redeem your first reward.
@@ -44,7 +58,7 @@ const ApplyPointsBox = ({ subtotal, onPointsChange }: ApplyPointsBoxProps) => {
   }
 
   return (
-    <div className="mt-5 rounded-[18px] border border-[#1f1f1f]/8 bg-white px-5 py-5">
+    <div className={WRAPPER_CLASSES[variant]}>
       <p className="text-sm font-semibold text-[#1f1f1f]">{PROGRAM_NAME}</p>
       <p className="mt-2 text-sm text-[#666]">You have {balance} points available.</p>
 

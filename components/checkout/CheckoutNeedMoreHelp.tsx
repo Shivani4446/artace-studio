@@ -6,7 +6,7 @@ const CHIP_CLASSES =
 
 export default function CheckoutNeedMoreHelp() {
   return (
-    <div className="mt-6">
+    <div className="mt-4 px-1">
       <p className="text-sm font-semibold text-[#1f1f1f]">Need More Help?</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a

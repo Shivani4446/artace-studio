@@ -37,15 +37,15 @@ const TRUST_POINTS: TrustPoint[] = [
 
 export default function CheckoutTrustPoints() {
   return (
-    <div className="mt-6 flex flex-col gap-4">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-3.5 rounded-[18px] bg-white/60 p-5 sm:grid-cols-2">
       {TRUST_POINTS.map((point) => {
         const Icon = point.icon;
         return (
           <div key={point.title} className="flex items-start gap-3">
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#2f2f2f]" />
+            <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#2f2f2f]" strokeWidth={1.7} />
             <div>
-              <p className="text-sm font-semibold text-[#1f1f1f]">{point.title}</p>
-              <p className="mt-0.5 text-sm leading-6 text-[#666]">{point.description}</p>
+              <p className="text-[13px] font-semibold text-[#1f1f1f]">{point.title}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-[#6f685e]">{point.description}</p>
             </div>
           </div>
         );

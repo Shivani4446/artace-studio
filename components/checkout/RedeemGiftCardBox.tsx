@@ -1,17 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDown, Gift } from "lucide-react";
 
 type RedeemGiftCardBoxProps = {
   subtotal: number;
   onAmountChange: (amount: number, code: string) => void;
+  // "inline" renders as a collapsed, divided row inside an existing summary card.
+  variant?: "card" | "inline";
 };
 
-const RedeemGiftCardBox = ({ subtotal, onAmountChange }: RedeemGiftCardBoxProps) => {
+const RedeemGiftCardBox = ({ subtotal, onAmountChange, variant = "card" }: RedeemGiftCardBoxProps) => {
   const [codeInput, setCodeInput] = useState("");
   const [applied, setApplied] = useState<{ code: string; amount: number } | null>(null);
   const [error, setError] = useState("");
   const [isChecking, setIsChecking] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const isInline = variant === "inline";
 
   const handleApply = async () => {
     setError("");
@@ -38,9 +43,33 @@ const RedeemGiftCardBox = ({ subtotal, onAmountChange }: RedeemGiftCardBoxProps)
     }
   };
 
+  if (isInline && !applied && !isOpen) {
+    return (
+      <div className="border-b border-[#ece8e1] py-3">
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="flex w-full items-center justify-between text-[13.5px] font-medium text-[#333] hover:text-[#111]"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Gift className="h-4 w-4" />
+            Redeem a gift card
+          </span>
+          <ChevronDown className="h-4 w-4 text-[#8a8378]" />
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="mt-5 rounded-[18px] border border-[#1f1f1f]/8 bg-white px-5 py-5">
-      <p className="text-sm font-semibold text-[#1f1f1f]">Redeem a Gift Card</p>
+    <div
+      className={
+        isInline
+          ? "border-b border-[#ece8e1] py-3"
+          : "mt-5 rounded-[18px] border border-[#1f1f1f]/8 bg-white px-5 py-5"
+      }
+    >
+      {isInline ? null : <p className="text-sm font-semibold text-[#1f1f1f]">Redeem a Gift Card</p>}
 
       {applied ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -66,6 +95,7 @@ const RedeemGiftCardBox = ({ subtotal, onAmountChange }: RedeemGiftCardBoxProps)
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
             placeholder="ARTACE-XXXX-XXXX-XXXX"
+            aria-label="Gift card code"
             className="min-h-11 w-full flex-1 rounded-[10px] border border-black/10 bg-[#fcfaf7] px-4 py-3 text-[15px] text-[#222] outline-none transition-colors focus:border-[#1f1f1f]/35"
           />
           <button
