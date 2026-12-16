@@ -5,10 +5,10 @@ import { getAllArtists } from '@/lib/artists/directory';
 import ArtistAvatar from '@/components/artists/ArtistAvatar';
 import { inter } from '@/lib/fonts';
 
-// One row on the homepage; "See all" links to the full directory. The
+// Up to two rows of six on the homepage; "See all" links to the full directory. The
 // homepage is statically built, so this strip refreshes on each deploy —
 // /artists itself updates within 5 minutes.
-const MAX_HOMEPAGE_ARTISTS = 4;
+const MAX_HOMEPAGE_ARTISTS = 12;
 
 const ShopByArtist = async () => {
   const artists = (await getAllArtists()).slice(0, MAX_HOMEPAGE_ARTISTS);
@@ -32,7 +32,7 @@ const ShopByArtist = async () => {
         </div>
 
         {/* Artists Grid */}
-        <div className="grid grid-cols-2 gap-8 align-top lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 align-top sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
           {artists.map((artist) => (
             <Link
               key={artist.slug}
@@ -41,18 +41,18 @@ const ShopByArtist = async () => {
             >
 
               {/* Image Container */}
-              <div className="relative mb-4 h-28 w-28 shrink-0 overflow-hidden rounded-full bg-gray-200 md:mb-5 md:h-40 md:w-40">
+              <div className="relative mb-4 h-28 w-28 shrink-0 overflow-hidden rounded-full bg-gray-200 ring-1 ring-black/5 transition-shadow duration-500 group-hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.35)] md:mb-5 md:h-36 md:w-36">
                 <ArtistAvatar
                   name={artist.name}
                   image={artist.image}
                   className="transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 768px) 128px, 160px"
+                  sizes="(max-width: 768px) 112px, 144px"
                 />
               </div>
 
               {/* Artist Info */}
               <div className="flex w-full flex-col items-center gap-1">
-                <h3 className="font-playfair text-xl text-[#2C2C2C] leading-snug">
+                <h3 className="font-playfair text-lg text-[#2C2C2C] leading-snug md:text-xl">
                   {artist.name}
                 </h3>
                 <span className="hidden line-clamp-2 min-h-[2.5rem] font-inter text-sm leading-snug font-normal text-[#666666] md:block md:min-h-[2.75rem] md:text-[15px]">
