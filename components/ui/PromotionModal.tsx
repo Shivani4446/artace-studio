@@ -3,12 +3,63 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { X, Copy, Check, Sparkles } from "lucide-react";
-import {
-  EVERGREEN_COUPON_CODE,
-  EVERGREEN_DISCOUNT_PERCENT,
-  OPEN_PROMOTION_EVENT,
-  PROMOTION_SEEN_STORAGE_KEY,
-} from "./promotion";
+import { OPEN_PROMOTION_EVENT, PROMOTION_SEEN_STORAGE_KEY } from "./promotion";
+import { useActivePromotion, useCountdown } from "./useActivePromotion";
+import { ChristmasBaubles, ChristmasStar, PineSprig, Snowflake } from "./ChristmasDecor";
+
+/** "Ends in 08d 14h 22m 09s", for the Christmas offer. */
+const Countdown = ({ endsAt, tone }: { endsAt: number; tone: "light" | "dark" }) => {
+  const left = useCountdown(endsAt);
+  const units: [string, number | undefined][] = [
+    ["Days", left?.days],
+    ["Hrs", left?.hours],
+    ["Min", left?.minutes],
+    ["Sec", left?.seconds],
+  ];
+  return (
+    <div className="flex items-center gap-1.5 sm:gap-2" role="timer" aria-label="Time left in the Christmas sale">
+      {units.map(([label, value]) => (
+        <div
+          key={label}
+          className={`flex min-w-[52px] flex-col items-center rounded-lg px-2 py-1.5 ${
+            tone === "dark" ? "bg-white/10 text-white ring-1 ring-white/15" : "bg-[#8b1a22]/[0.06] text-[#5a0e14] ring-1 ring-[#8b1a22]/15"
+          }`}
+        >
+          <span className="font-mono text-[18px] font-semibold tabular-nums leading-tight sm:text-[20px]">
+            {value === undefined ? "--" : String(value).padStart(2, "0")}
+          </span>
+          <span className={`text-[9px] font-semibold uppercase tracking-[0.14em] ${tone === "dark" ? "text-white/60" : "text-[#8b1a22]/70"}`}>
+            {label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** The festive half of the popup: wine-red, snowfall, hanging baubles, 26%. */
+const ChristmasPanel = ({ percent }: { percent: number }) => (
+  <div className="xmas-panel relative flex h-full flex-col items-center justify-center overflow-hidden px-8 text-center">
+    <div aria-hidden="true" className="xmas-snow absolute inset-0" />
+    <ChristmasBaubles id="popup-wide" className="absolute inset-x-0 top-0 mx-auto w-[88%] max-w-[300px]" />
+    <Snowflake className="absolute -left-6 bottom-16 h-24 w-24 rotate-12 text-white/10" />
+    <Snowflake className="absolute -right-4 top-[46%] h-16 w-16 text-white/10" />
+    <div className="relative mt-16">
+      <p className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#f1d27a]">
+        <ChristmasStar className="h-3 w-3" />
+        Christmas Sale
+        <ChristmasStar className="h-3 w-3" />
+      </p>
+      <div className="xmas-gold-text mt-3 font-display text-[112px] leading-[0.9] lg:text-[128px]">
+        {percent}%
+      </div>
+      <div className="mt-1 font-display text-[26px] italic text-white/90">off everything</div>
+      <p className="mt-4 text-[12px] uppercase tracking-[0.24em] text-white/60">Till 25 Dec · Midnight</p>
+    </div>
+    <PineSprig className="absolute -bottom-2 -right-3 w-40 -rotate-6" />
+    <PineSprig className="absolute -bottom-4 -left-6 w-36 rotate-[200deg] scale-y-[-1]" />
+  </div>
+);
 
 const PromotionModal = () => {
   const [isVisible, setIsVisible] = useState(false);
@@ -20,7 +71,13 @@ const PromotionModal = () => {
   const [isEntered, setIsEntered] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const COUPON_CODE = EVERGREEN_COUPON_CODE;
+  const promotion = useActivePromotion();
+  const isChristmas = promotion.kind === "christmas";
+  const COUPON_CODE = promotion.code;
+  const PERCENT = promotion.percent;
+  const ctaColour = isChristmas
+    ? "bg-gradient-to-r from-[#8b1a22] to-[#6e141b] hover:from-[#7a161d] hover:to-[#5a0e14]"
+    : "bg-[#1a1a1a] hover:bg-black";
 
   // The code stays hidden until the visitor submits their email + phone —
   // this is what turns the popup into a lead capture, not just a discount.
@@ -162,8 +219,26 @@ const PromotionModal = () => {
             viewports the popup never overflows above/below the screen with
             no way to reach the close button or the CTA. */}
         <div className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto md:flex md:max-h-[calc(100dvh-3rem)]">
+          {/* Christmas: a festive panel (a short strip on phones). */}
+          {isChristmas && (
+            <div className="relative h-[150px] w-full shrink-0 md:h-auto md:min-h-[34rem] md:w-[43%]">
+              <div className="hidden h-full md:block">
+                <ChristmasPanel percent={PERCENT} />
+              </div>
+              <div className="xmas-panel relative flex h-full items-center justify-between overflow-hidden px-6 md:hidden">
+                <div aria-hidden="true" className="xmas-snow absolute inset-0" />
+                <div className="relative">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f1d27a]">Christmas Sale</p>
+                  <div className="xmas-gold-text font-display text-[64px] leading-none">{PERCENT}%</div>
+                  <div className="font-display text-[17px] italic text-white/90">off everything</div>
+                </div>
+                <ChristmasBaubles id="popup-strip" className="absolute right-16 top-0 w-[150px]" />
+              </div>
+            </div>
+          )}
+
           {/* Image Side */}
-          <div className="relative hidden h-32 w-full shrink-0 md:block md:h-auto md:min-h-[34rem] md:w-[43%]">
+          <div className={`relative hidden h-32 w-full shrink-0 md:h-auto md:min-h-[34rem] md:w-[43%] ${isChristmas ? "" : "md:block"}`}>
             <Image
               src="/modern-art.webp"
               alt="Hand-painted abstract canvas in gold, black and warm grey"
@@ -177,21 +252,49 @@ const PromotionModal = () => {
 
           {/* Content Side */}
           <div className="flex min-w-0 flex-1 flex-col justify-center p-5 text-[#1a1a1a] sm:p-7 md:p-9 lg:p-12">
-            <div className="inline-flex max-w-full items-center self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold uppercase text-[#D4AF37] sm:gap-2 sm:text-xs">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="min-w-0 truncate">Studio Offer</span>
-            </div>
+            {isChristmas ? (
+              <>
+                <div className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-[#8b1a22]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#8b1a22] sm:gap-2 sm:text-xs">
+                  <ChristmasStar className="h-3.5 w-3.5" />
+                  <span className="min-w-0 truncate">Christmas Offer</span>
+                </div>
 
-            <h2 className="mt-3 text-wrap font-display text-3xl leading-[1.08] text-[#1A1A1A] sm:mt-5 sm:text-4xl lg:text-[42px]">
-              Art That <br />
-              <span className="text-[#D4AF37]">Makes the Room.</span>
-            </h2>
+                <h2 className="mt-3 text-wrap font-display text-3xl leading-[1.08] text-[#1A1A1A] sm:mt-5 sm:text-4xl lg:text-[42px]">
+                  Gift Art This <br />
+                  <span className="text-[#8b1a22]">Christmas.</span>
+                </h2>
 
-            <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-[#555555] sm:mt-5 sm:text-[17px] lg:text-lg">
-              Original, hand-painted canvases, from bold abstracts to quiet textures. Get
-              <span className="font-semibold text-[#1a1a1a]"> {EVERGREEN_DISCOUNT_PERCENT}% off every order</span>,
-              not just your first.
-            </p>
+                <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-[#555555] sm:mt-4 sm:text-[17px]">
+                  Hand-painted originals for the walls they&apos;ll live on, and the people you love. Take
+                  <span className="font-semibold text-[#1a1a1a]"> a flat {PERCENT}% off everything</span>, until
+                  midnight on 25 December.
+                </p>
+
+                {promotion.endsAt !== null && (
+                  <div className="mt-4 sm:mt-5">
+                    <Countdown endsAt={promotion.endsAt} tone="light" />
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="inline-flex max-w-full items-center self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold uppercase text-[#D4AF37] sm:gap-2 sm:text-xs">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span className="min-w-0 truncate">Studio Offer</span>
+                </div>
+
+                <h2 className="mt-3 text-wrap font-display text-3xl leading-[1.08] text-[#1A1A1A] sm:mt-5 sm:text-4xl lg:text-[42px]">
+                  Art That <br />
+                  <span className="text-[#D4AF37]">Makes the Room.</span>
+                </h2>
+
+                <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-[#555555] sm:mt-5 sm:text-[17px] lg:text-lg">
+                  Original, hand-painted canvases, from bold abstracts to quiet textures. Get
+                  <span className="font-semibold text-[#1a1a1a]"> {PERCENT}% off every order</span>,
+                  not just your first.
+                </p>
+              </>
+            )}
 
             {leadStatus === "revealed" ? (
               <>
@@ -219,9 +322,9 @@ const PromotionModal = () => {
 
                 <button
                   onClick={handleClose}
-                  className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#1a1a1a] px-5 text-center text-base font-semibold text-white transition-all hover:bg-black hover:shadow-lg active:scale-[0.98] sm:mt-7 sm:min-h-[52px]"
+                  className={`mt-4 flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-center text-base font-semibold text-white transition-all hover:shadow-lg active:scale-[0.98] sm:mt-7 sm:min-h-[52px] ${ctaColour}`}
                 >
-                  Shop with {EVERGREEN_DISCOUNT_PERCENT}% Off
+                  Shop with {PERCENT}% Off
                 </button>
               </>
             ) : (
@@ -250,9 +353,9 @@ const PromotionModal = () => {
                 <button
                   type="submit"
                   disabled={leadStatus === "submitting"}
-                  className="mt-2 flex min-h-12 w-full items-center justify-center rounded-xl bg-[#1a1a1a] px-5 text-center text-base font-semibold text-white transition-all hover:bg-black hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[52px]"
+                  className={`mt-2 flex min-h-12 w-full items-center justify-center rounded-xl px-5 text-center text-base font-semibold text-white transition-all hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[52px] ${ctaColour}`}
                 >
-                  {leadStatus === "submitting" ? "Unlocking..." : `Reveal My ${EVERGREEN_DISCOUNT_PERCENT}% Off Code`}
+                  {leadStatus === "submitting" ? "Unlocking..." : `Reveal My ${PERCENT}% Off Code`}
                 </button>
 
                 {leadStatus === "error" && (

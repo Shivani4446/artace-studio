@@ -1115,30 +1115,11 @@ img.protected-image {
   }
 }
 
-/* Samora — Navratri festive section.
-   Every one of these animates transform/opacity only, never layout properties,
-   so none of them can trigger reflow on scroll. The offer ribbon reuses the
-   `marquee` keyframe above rather than defining a near-identical second one. */
-
-@keyframes samora-flame-flicker {
-  0%,
-  100% {
-    opacity: 0.92;
-    transform: scale(1, 1);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(0.94, 1.1);
-  }
-  65% {
-    opacity: 0.86;
-    transform: scale(1.05, 0.95);
-  }
-}
-
-.samora-flame {
-  animation: samora-flame-flicker 2.6s ease-in-out infinite;
-}
+/* Christmas: Samora festive section + Artace promotion popup
+   (components/samora/SamoraFestiveSpecial, components/ui/PromotionModal,
+   components/ui/ChristmasDecor). Transform/opacity/background-position only,
+   so nothing here can trigger reflow on scroll. The offer ribbon reuses the
+   `marquee` keyframe above. */
 
 @keyframes samora-glow-drift {
   0%,
@@ -1149,7 +1130,6 @@ img.protected-image {
     transform: translate3d(4%, -5%, 0) scale(1.12);
   }
 }
-
 .samora-glow-drift {
   animation: samora-glow-drift 22s ease-in-out infinite;
 }
@@ -1163,35 +1143,119 @@ img.protected-image {
     transform: translateY(-2.5px);
   }
 }
-
-/* Shared by the bunting and the offer ribbon, which are given opposing delays
-   so the two never rise and fall together. */
 .samora-gentle-drift {
   animation: samora-gentle-drift 6s ease-in-out infinite;
 }
 
-@keyframes samora-mandala-turn {
+/* Snowfall: three layers of soft dots drifting down at different speeds,
+   which reads as depth. Painted as backgrounds, so it costs no DOM. */
+.xmas-snow {
+  pointer-events: none;
+  background-image:
+    radial-gradient(2.5px 2.5px at 20px 30px, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(2px 2px at 90px 120px, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 160px 60px, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(3px 3px at 60px 170px, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.8px 1.8px at 140px 200px, rgba(255, 255, 255, 0.65), transparent 60%),
+    radial-gradient(2.2px 2.2px at 200px 150px, rgba(255, 255, 255, 0.5), transparent 60%);
+  background-size:
+    220px 220px,
+    260px 260px,
+    180px 180px,
+    300px 300px,
+    240px 240px,
+    280px 280px;
+  animation: xmas-snowfall 22s linear infinite;
+  opacity: 0.7;
+}
+@keyframes xmas-snowfall {
   from {
-    transform: rotate(0deg);
+    background-position:
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      0 0;
   }
   to {
-    transform: rotate(360deg);
+    background-position:
+      40px 660px,
+      -30px 780px,
+      20px 540px,
+      -50px 900px,
+      30px 720px,
+      -20px 840px;
   }
 }
 
-.samora-mandala-turn {
-  animation: samora-mandala-turn 120s linear infinite;
+/* Ornaments sway from their thread's top (transform-origin set inline). */
+@keyframes xmas-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.xmas-sway {
+  animation: xmas-sway 4.5s ease-in-out infinite;
 }
 
-/* Vestibular-safety net for the whole festive section. The user did not ask for
-   reduced-motion support anywhere else in the app, and it was deliberately not
-   added to the chat/marquee animations above — but this section carries four
-   simultaneous infinite loops, so it gets one. */
+.samora-flake-turn {
+  animation: samora-glow-drift 30s ease-in-out infinite;
+}
+
+@keyframes samora-star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8) rotate(20deg);
+  }
+}
+.samora-star-twinkle {
+  animation: samora-star-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Popup's festive panel: deep wine with a warm glow behind the number. */
+.xmas-panel {
+  background:
+    radial-gradient(60% 45% at 50% 55%, rgba(241, 210, 122, 0.18), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, #a3222b 0%, #6e141b 45%, #3d0a0e 100%);
+}
+.xmas-gold-text {
+  background: linear-gradient(100deg, #b8862f 0%, #f6e3a1 35%, #fff8dc 48%, #e2b85c 62%, #a87a2a 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xmas-gold-shine 5s ease-in-out infinite;
+  text-shadow: none;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+}
+@keyframes xmas-gold-shine {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .samora-flame,
   .samora-glow-drift,
   .samora-gentle-drift,
-  .samora-mandala-turn {
+  .samora-flake-turn,
+  .samora-star-twinkle,
+  .xmas-snow,
+  .xmas-sway,
+  .xmas-gold-text {
     animation: none;
   }
 }
