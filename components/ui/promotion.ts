@@ -7,12 +7,14 @@
 export const EVERGREEN_COUPON_CODE = "ARTACE15";
 export const EVERGREEN_DISCOUNT_PERCENT = 15;
 
-// Christmas 2026: 26% off everything until midnight closing 25 December,
-// India time. The WooCommerce coupon should carry the same expiry so the
-// code also stops working at checkout, not just on the site.
-export const CHRISTMAS_COUPON_CODE = "XMAS26";
+// Christmas 2026: CHRISTMAS26, 26% off orders of ₹5,000 or more, until
+// midnight on Christmas Eve, India time. These mirror the WooCommerce coupon
+// (expiry 2026-12-25 00:00 IST, minimum spend ₹5,000): change them together,
+// or the site advertises a code that checkout refuses.
+export const CHRISTMAS_COUPON_CODE = "CHRISTMAS26";
 export const CHRISTMAS_DISCOUNT_PERCENT = 26;
-export const CHRISTMAS_ENDS_AT = Date.parse("2026-12-26T00:00:00+05:30");
+export const CHRISTMAS_MIN_ORDER_INR = 5000;
+export const CHRISTMAS_ENDS_AT = Date.parse("2026-12-25T00:00:00+05:30");
 
 export type Promotion = {
   kind: "christmas" | "evergreen";

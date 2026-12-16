@@ -53,8 +53,8 @@ const ChristmasPanel = ({ percent }: { percent: number }) => (
       <div className="xmas-gold-text mt-3 font-display text-[112px] leading-[0.9] lg:text-[128px]">
         {percent}%
       </div>
-      <div className="mt-1 font-display text-[26px] italic text-white/90">off everything</div>
-      <p className="mt-4 text-[12px] uppercase tracking-[0.24em] text-white/60">Till 25 Dec · Midnight</p>
+      <div className="mt-1 font-display text-[26px] italic text-white/90">off orders above ₹5,000</div>
+      <p className="mt-4 text-[12px] uppercase tracking-[0.24em] text-white/60">Till Christmas Eve · Midnight</p>
     </div>
     <PineSprig className="absolute -bottom-2 -right-3 w-40 -rotate-6" />
     <PineSprig className="absolute -bottom-4 -left-6 w-36 rotate-[200deg] scale-y-[-1]" />
@@ -230,7 +230,7 @@ const PromotionModal = () => {
                 <div className="relative">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#f1d27a]">Christmas Sale</p>
                   <div className="xmas-gold-text font-display text-[64px] leading-none">{PERCENT}%</div>
-                  <div className="font-display text-[17px] italic text-white/90">off everything</div>
+                  <div className="font-display text-[17px] italic text-white/90">off orders above ₹5,000</div>
                 </div>
                 <ChristmasBaubles id="popup-strip" className="absolute right-16 top-0 w-[150px]" />
               </div>
@@ -266,8 +266,8 @@ const PromotionModal = () => {
 
                 <p className="mt-3 max-w-[34rem] text-base leading-relaxed text-[#555555] sm:mt-4 sm:text-[17px]">
                   Hand-painted originals for the walls they&apos;ll live on, and the people you love. Take
-                  <span className="font-semibold text-[#1a1a1a]"> a flat {PERCENT}% off everything</span>, until
-                  midnight on 25 December.
+                  <span className="font-semibold text-[#1a1a1a]"> a flat {PERCENT}% off orders of ₹5,000 or more</span>,
+                  until midnight on Christmas Eve.
                 </p>
 
                 {promotion.endsAt !== null && (

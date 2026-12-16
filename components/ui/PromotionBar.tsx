@@ -27,12 +27,15 @@ const PromotionBar = () => {
             <span aria-hidden="true" className="mr-1.5 text-[#f1d27a]">
               ✦
             </span>
-            <span className="font-semibold text-[#f1d27a]">Christmas Sale: {promotion.percent}% off everything</span>
+            <span className="font-semibold text-[#f1d27a]">
+              <span className="sm:hidden">Christmas: {promotion.percent}% off on ₹5,000+</span>
+              <span className="hidden sm:inline">Christmas Sale: {promotion.percent}% off orders above ₹5,000</span>
+            </span>
             <span className="hidden sm:inline">
               <span className="mx-2 text-white/40" aria-hidden="true">
                 ·
               </span>
-              Ends 25 Dec, midnight
+              Ends Christmas Eve, midnight
             </span>
           </>
         ) : (
