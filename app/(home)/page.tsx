@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import HeroSection from "@/components/homepage/HeroSection";
+import HomeSnowfall from "@/components/homepage/HomeSnowfall";
 import TrustBar from "@/components/homepage/TrustBar";
 import ArtaceJourney from "@/components/homepage/ArtaceJourney";
 import ShopBestSellers from "@/components/homepage/ShopBestSellers";
@@ -55,6 +56,8 @@ const Home = async () => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageSchema) }}
       />
+      {/* Seasonal, switches itself off from 31 Dec 2026. */}
+      <HomeSnowfall />
       <HeroSection />
       <TrustBar />
       <ShopBestSellers />

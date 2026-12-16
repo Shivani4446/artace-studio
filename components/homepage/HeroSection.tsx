@@ -68,14 +68,14 @@ const HeroSection = () => {
               </p>
               <HeroPriceAnchor />
               <div className="mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <Link
+                <Link data-snow-ledge
                   href="/shop"
                   className="inline-flex w-full items-center justify-center gap-3 rounded-md bg-white px-8 py-3 text-[17px] font-medium text-[#2f2f2f] transition-colors hover:bg-[#efefef] sm:w-auto sm:text-[18px]"
                 >
                   Shop Now
                   <ShoppingCart className="h-4 w-4" strokeWidth={2} />
                 </Link>
-                <Link
+                <Link data-snow-ledge
                   href="/custom-order"
                   className="inline-flex w-full items-center justify-center rounded-md border border-white/80 px-7 py-3 text-[17px] font-medium text-white transition-colors hover:bg-white/10 sm:w-auto sm:text-[18px]"
                 >
