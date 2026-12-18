@@ -7,6 +7,7 @@ import * as adminLogoutRoute from "@/lib/api-route-handlers/admin/logout/route";
 import * as affiliateRoute from "@/lib/api-route-handlers/affiliate/route";
 import * as atelierEnquiriesRoute from "@/lib/api-route-handlers/atelier-enquiries/route";
 import * as affiliateClickRoute from "@/lib/api-route-handlers/affiliate-click/route";
+import * as artistEventsRoute from "@/lib/api-route-handlers/artist-events/route";
 import * as authForgotPasswordRoute from "@/lib/api-route-handlers/auth/forgot-password/route";
 import * as authLoginRoute from "@/lib/api-route-handlers/auth/login/route";
 import * as authLogoutRoute from "@/lib/api-route-handlers/auth/logout/route";
@@ -68,6 +69,9 @@ const ROUTES: Record<string, RouteHandlers> = {
   },
   "affiliate-click": {
     POST: (request) => affiliateClickRoute.POST(request),
+  },
+  "artist-events": {
+    POST: (request) => artistEventsRoute.POST(request),
   },
   "admin/affiliates": {
     GET: (request) => adminAffiliatesRoute.GET(request),

@@ -17,6 +17,7 @@ import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
 import { buildSiteUrl } from "@/lib/site";
 import { hasSamoraTag } from "@/lib/samora/products";
 import { getArtistForProduct } from "@/lib/artists/directory";
+import ProductViewTracker from "@/components/artist-events/ProductViewTracker";
 
 export const runtime = 'edge';
 export const revalidate = 120;
@@ -1083,6 +1084,7 @@ const SingleProductPage = async ({ params }: SingleProductPageProps) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
+      <ProductViewTracker productId={product.id} />
       <SingleProduct
         initialProduct={productWithInformation}
         relatedProducts={relatedProducts}

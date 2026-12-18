@@ -6,8 +6,10 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { trackArtistEvent } from "@/lib/artist-events/client";
 
 export type WishlistProduct = {
   id: number | string;
@@ -75,7 +77,18 @@ export const WishlistProvider = ({ children }: { children: React.ReactNode }) =>
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, isHydrated]);
 
+  // Latest items, so add/remove can report a real change to the artist portal
+  // outside the state updater (React may run updaters twice).
+  const itemsRef = useRef<WishlistItem[]>([]);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
   const addItem = useCallback((product: WishlistProduct) => {
+    if (!itemsRef.current.some((item) => item.id === product.id)) {
+      itemsRef.current = [...itemsRef.current, product];
+      trackArtistEvent("wishlist_add", product.id);
+    }
     setItems((prevItems) => {
       const exists = prevItems.some((item) => item.id === product.id);
       if (exists) return prevItems;
@@ -84,6 +97,10 @@ export const WishlistProvider = ({ children }: { children: React.ReactNode }) =>
   }, []);
 
   const removeItem = useCallback((id: WishlistItem["id"]) => {
+    if (itemsRef.current.some((item) => item.id === id)) {
+      itemsRef.current = itemsRef.current.filter((item) => item.id !== id);
+      trackArtistEvent("wishlist_remove", id);
+    }
     setItems((prevItems) => prevItems.filter((item) => item.id !== id));
   }, []);
 
