@@ -17,12 +17,13 @@ type Tab = {
 };
 
 /**
- * Routes that get their own bottom bar (product pages show the buy bar) or
+ * Routes that get their own bottom bar (product pages and custom portraits show the buy bar) or
  * shouldn't be interrupted (checkout).
  */
 export const hidesMobileTabBar = (path: string) =>
   path.startsWith("/checkout") ||
   /^\/shop\/[^/]+/.test(path) ||
+  path === "/custom-portraits" ||
   path.startsWith("/admin");
 
 const SHOP_PREFIXES = ["/shop", "/collections", "/rooms", "/search", "/atelier-collection", "/original-"];

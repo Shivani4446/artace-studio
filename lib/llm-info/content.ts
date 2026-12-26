@@ -207,6 +207,7 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
       "Approved refunds are processed within 5-7 business days of inspection, to the original payment method. Original shipping charges are not refundable.",
       "Custom or personalised commissions are not returnable unless there is a quality issue caused by Artace Studio.",
       "Cancellation: full refund within 24 hours of ordering; 90% refund after 24 hours but before the first concept or sketch is approved; no cancellation after concept approval.",
+      "Custom portraits are the exception to the 90% rule: the deposit is refunded in full (100%) if the customer declines the concept, even after 24 hours.",
       "The terms of use are governed by the laws of India.",
     ],
     links: [

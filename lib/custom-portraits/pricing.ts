@@ -37,6 +37,9 @@ export const isPortraitType = (value: unknown): value is PortraitType =>
   value === "single" || value === "couple" || value === "family" || value === "baby";
 
 export type PortraitEstimate = {
+  /** Before any discount code. */
+  fullPrice: number;
+  /** What the portrait costs, after any discount. */
   estimatedPrice: number;
   depositAmount: number;
 };
@@ -45,6 +48,7 @@ export const calculatePortraitEstimate = (input: {
   portraitType: unknown;
   widthInches: unknown;
   heightInches: unknown;
+  discountPercent?: number;
 }): PortraitEstimate | null => {
   if (!isPortraitType(input.portraitType)) return null;
 
@@ -57,8 +61,9 @@ export const calculatePortraitEstimate = (input: {
 
   const basePrice = BASE_PRICE_BY_TYPE[input.portraitType];
   const area = width * height;
-  const estimatedPrice = Math.round((basePrice * area) / BASE_AREA_SQIN);
+  const fullPrice = Math.round((basePrice * area) / BASE_AREA_SQIN);
+  const estimatedPrice = Math.round((fullPrice * (100 - (input.discountPercent ?? 0))) / 100);
   const depositAmount = Math.round(estimatedPrice * DEPOSIT_RATE);
 
-  return { estimatedPrice, depositAmount };
+  return { fullPrice, estimatedPrice, depositAmount };
 };

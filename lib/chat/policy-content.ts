@@ -19,6 +19,7 @@ All returns require prior approval from support before shipping back. Approved r
 Cancellation eligibility depends on how far the order has progressed:
 - Within 24 hours of placing the order: full 100% refund, no reason needed.
 - After 24 hours but before approving the first creative concept/sketch: 90% refund (a 10% fee covers payment processing and admin costs).
+- Custom portraits only: the 10% deposit is refunded in full (100%) if the customer declines the concept, even after 24 hours. The 10% fee above does not apply to them.
 - After approving the first creative concept/sketch ("Commencement of Creative Work"): the order is no longer eligible for cancellation or refund, since materials and artist time are already committed.
 
 To cancel, email info@artacestudio.com with subject "Order Cancellation Request - [Order Number]", including name, order number, and reason. The team acknowledges within one business day.`,

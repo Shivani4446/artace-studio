@@ -46,6 +46,10 @@ To provide flexibility, we offer a tiered cancellation window. The eligibility f
   - **Action:** At this point, the artwork is officially in production. Materials have been allocated, and the artist's time is fully committed.
   - **Refund:** The order is no longer eligible for cancellation or a refund.
 
+## Custom Portraits
+
+Custom portraits ordered through our [Custom Portraits](/custom-portraits) page start with a 10% deposit. If you review the concept and decide not to go ahead, we refund that deposit in full (100%), even after the first 24 hours. The 10% cancellation fee in Stage 2 applies to other custom paintings, not to custom portraits. Stage 3 applies to portraits as well: once you approve the concept, the artwork is in production and can no longer be cancelled.
+
 ## How to Request a Cancellation
 
 All cancellation requests must be made in writing to ensure clarity and proper documentation.

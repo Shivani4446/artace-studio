@@ -13,6 +13,7 @@ import {
   isPortraitType,
   CUSTOM_PORTRAIT_DEPOSIT_PRODUCT_ID,
 } from "@/lib/custom-portraits/pricing";
+import { findPortraitDiscount, type PortraitDiscount } from "@/lib/custom-portraits/discount";
 
 export const runtime = "edge";
 
@@ -44,6 +45,7 @@ type CustomPortraitRequestBody = {
   phone?: unknown;
   referenceImages?: unknown;
   notes?: unknown;
+  discountCode?: unknown;
 };
 
 const splitName = (fullName: string) => {
@@ -64,6 +66,7 @@ type PortraitDetails = {
   depositAmount: number;
   referenceImages: string[];
   notes: string;
+  discountLine: string;
 };
 
 const notifyTeam = async (details: PortraitDetails & { orderNumber: string }) => {
@@ -78,6 +81,7 @@ const notifyTeam = async (details: PortraitDetails & { orderNumber: string }) =>
     `Type: ${details.portraitType}`,
     `Size: ${details.widthInches}" x ${details.heightInches}"`,
     `Estimated price: Rs ${details.estimatedPrice}`,
+    ...(details.discountLine ? [details.discountLine] : []),
     `Deposit paid: Rs ${details.depositAmount}`,
     `WooCommerce order: #${details.orderNumber}`,
     "",
@@ -130,7 +134,7 @@ const logRequest = async (
         email: details.email,
         phone: details.phone,
         reference_images: details.referenceImages.join(","),
-        notes: details.notes || null,
+        notes: [details.discountLine, details.notes].filter(Boolean).join("\n") || null,
       }),
     });
   } catch {
@@ -147,11 +151,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const estimate = calculatePortraitEstimate({
+  const size = {
     portraitType: body.portraitType,
     widthInches: body.widthInches,
     heightInches: body.heightInches,
-  });
+  };
+  let estimate = calculatePortraitEstimate(size);
 
   if (!estimate || !isPortraitType(body.portraitType)) {
     return NextResponse.json(
@@ -159,6 +164,20 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+
+  // A code that no longer applies stops the order: never charge a price other
+  // than the one the customer was shown.
+  let discount: PortraitDiscount | null = null;
+  const discountCode = sanitizeText(body.discountCode);
+  if (discountCode) {
+    const result = findPortraitDiscount(discountCode, estimate.fullPrice);
+    if (!result.ok) return NextResponse.json({ error: result.message }, { status: 400 });
+    discount = result.discount;
+    estimate = calculatePortraitEstimate({ ...size, discountPercent: discount.percent }) ?? estimate;
+  }
+  const discountLine = discount
+    ? `Discount: ${discount.code}, ${discount.percent}% off (full price Rs ${estimate.fullPrice})`
+    : "";
 
   const portraitType = body.portraitType;
   const width = Number(body.widthInches);
@@ -216,6 +235,7 @@ export async function POST(request: NextRequest) {
         `Custom Portrait Deposit — ${portraitType}`,
         `Size: ${width}" x ${height}"`,
         `Estimated total price: Rs ${estimate.estimatedPrice}`,
+        discountLine,
         notes ? `Notes: ${notes}` : "",
       ]
         .filter(Boolean)
@@ -224,6 +244,7 @@ export async function POST(request: NextRequest) {
         { key: "Portrait Type", value: portraitType },
         { key: "Size", value: `${width}" x ${height}"` },
         { key: "Estimated Price", value: String(estimate.estimatedPrice) },
+        ...(discountLine ? [{ key: "Discount", value: discountLine }] : []),
         { key: "Reference Photos", value: referenceImages.join(", ") },
       ],
     });
@@ -268,6 +289,7 @@ export async function POST(request: NextRequest) {
       depositAmount: estimate.depositAmount,
       referenceImages,
       notes,
+      discountLine,
     };
 
     await logRequest({

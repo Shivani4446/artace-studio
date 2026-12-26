@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { User, Heart, Users, Baby, Palette, Award, Sparkles, ClipboardCheck } from "lucide-react";
+import { Star } from "lucide-react";
 import CustomPortraitForm from "@/components/custom-portraits/CustomPortraitForm";
+import OccasionDeadlines from "@/components/custom-portraits/OccasionDeadlines";
+import PortraitFinalCta from "@/components/custom-portraits/PortraitFinalCta";
+import PortraitGallery from "@/components/custom-portraits/PortraitGallery";
+import PortraitHero from "@/components/custom-portraits/PortraitHero";
+import PortraitOrderProvider from "@/components/custom-portraits/PortraitOrderProvider";
+import PortraitProcess from "@/components/custom-portraits/PortraitProcess";
+import PortraitStickyBar from "@/components/custom-portraits/PortraitStickyBar";
 import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
 import { buildSiteUrl } from "@/lib/site";
 
@@ -25,52 +32,44 @@ export const metadata: Metadata = {
   },
 };
 
-const PORTRAIT_SHOWCASE = [
+// Close crops of finished commissions (lib/custom-portraits/gallery.ts has the full works).
+const DETAILS = [
+  { src: "/portrait-art/detail-glasses.webp", alt: "Close-up of painted eyes behind glasses, with visible brushwork", caption: "Light on the glasses" },
+  { src: "/portrait-art/detail-smile.webp", alt: "Close-up of a painted laughing face", caption: "The way someone laughs" },
+  { src: "/portrait-art/detail-boy.webp", alt: "Close-up of a little boy's painted face", caption: "Eyes you'd know anywhere" },
+];
+
+const PROMISES = [
   {
-    type: "single",
-    icon: User,
-    title: "Single Portrait",
-    text: "A beautifully hand-painted portrait of one person, in your choice of size.",
-    price: 4500,
+    title: "Painted, never printed",
+    text: "Every portrait is painted by hand on canvas. No prints, and nothing AI-generated.",
   },
   {
-    type: "couple",
-    icon: Heart,
-    title: "Couple Portrait",
-    text: "Celebrate a couple in a custom hand-painted piece made just for you.",
-    price: 5500,
+    title: "By an artist with a name",
+    text: "Your portrait is created by a real, credited artist, not an anonymous production line.",
   },
   {
-    type: "family",
-    icon: Users,
-    title: "Family Portrait",
-    text: "Bring your whole family together in one timeless hand-painted artwork.",
-    price: 6800,
-  },
-  {
-    type: "baby",
-    icon: Baby,
-    title: "Baby Portrait",
-    text: "A soft, keepsake portrait to celebrate your little one.",
-    price: 4000,
+    title: "Certified as yours",
+    text: "A Certificate of Authenticity comes with every commission.",
   },
 ];
 
-const WHY_HAND_PAINTED = [
+// Customer reviews already published on the homepage (components/homepage/Testimonials.tsx).
+const REVIEWS = [
   {
-    icon: Palette,
-    title: "100% Hand-Painted",
-    text: "Every portrait is painted by hand on canvas — never printed, never AI-generated.",
+    name: "Shreyas Bangale",
+    place: "Texas, USA",
+    text: "Purchased 2 paintings one from the gallery and second I customized on my own preference. Thank You Artace Studio.",
   },
   {
-    icon: Award,
-    title: "Named, Credited Artists",
-    text: "Your portrait is created by a real artist, not an anonymous production line.",
+    name: "Vaibhav Laturkar",
+    place: "Pune, India",
+    text: "Best Customizable painting store in Pune. I loved to purchase my own customized painting from Artace Studio.",
   },
   {
-    icon: Sparkles,
-    title: "Made Just For You",
-    text: "Your reference photo, your size, your details — no two portraits are the same.",
+    name: "Shruti Prabhune",
+    place: "Thane, India",
+    text: "Excellent communication, secure packaging, and authentic handmade art. We are already planning our next purchase.",
   },
 ];
 
@@ -78,7 +77,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "How is my price estimate calculated?",
     answer:
-      "We start from a real base price for your portrait type at our 12\" x 12\" reference size (Single from ₹4,500, Couple ₹5,500, Family ₹6,800, Baby ₹4,000), then scale it proportionally by the area of the size you choose. The price you see is the actual price — not a vague range.",
+      "We start from a real base price for your portrait type at our 12\" x 12\" reference size (Single from ₹4,500, Couple ₹5,500, Family ₹6,800, Baby ₹4,000), then scale it proportionally by the area of the size you choose. Our team confirms the final price after seeing your photo, before any painting begins.",
   },
   {
     question: "What sizes are available?",
@@ -93,12 +92,17 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Is the deposit refundable?",
     answer:
-      "Yes. If you review the final concept and decide not to go ahead, we'll refund your deposit in full.",
+      "Yes. If you review the final concept and decide not to go ahead, we'll refund your deposit in full (100%). This applies to custom portraits only; other custom paintings follow our cancellation policy.",
+  },
+  {
+    question: "Can I use a discount code?",
+    answer:
+      "Yes. Current Artace Studio offer codes work on custom portraits. Enter yours in the price section of the form: the discount comes off the full portrait price, so your deposit and your balance both go down.",
   },
   {
     question: "How long does a custom portrait take?",
     answer:
-      "Timelines depend on the portrait's size and complexity. Once our team reviews your photo and confirms the final price, they'll also confirm your exact delivery timeline.",
+      "Most portraits take about 4-5 days to paint, plus about 5-7 days for delivery in India. Allow roughly two weeks in total from the day you order, and longer for large sizes or delivery abroad. Our team confirms your exact timeline after reviewing your photo.",
   },
   {
     question: "What photo quality do I need to provide?",
@@ -146,166 +150,97 @@ const CustomPortraitsPage = () => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <main className="bg-[#f4f2ee] text-[#1f1f1f]">
-        <section className="bg-[#1f1f1f] px-4 py-16 text-center text-white sm:px-6 md:px-12 md:py-24">
-          <div className="mx-auto max-w-[860px]">
-            <p className="font-inter text-[13px] uppercase tracking-[0.12em] text-white/60">
-              Custom Portraits
-            </p>
-            <h1 className="mt-4 font-display text-[36px] leading-[1.1] md:text-[56px]">
-              Custom Portrait Paintings, Painted By Hand From Your Photo
-            </h1>
-            <p className="mt-5 text-[16px] leading-7 text-white/75 md:text-[19px] md:leading-8">
-              Single, Couple, Family & Baby portraits. Get an instant price — pay just 10% to
-              confirm.
-            </p>
-            <Link
-              href="#estimator"
-              className="mt-8 inline-flex items-center justify-center rounded-[12px] bg-white px-7 py-3 text-[16px] font-medium text-[#1f1f1f] transition-colors hover:bg-white/90"
-            >
-              Get My Estimate
-            </Link>
-          </div>
-        </section>
+      <PortraitOrderProvider>
+        <main className="bg-[#f4f2ee] text-[#1f1f1f]">
+          <PortraitHero />
 
-        <section className="px-4 py-10 sm:px-6 md:px-12 md:py-14">
-          <div className="mx-auto grid max-w-[900px] grid-cols-3 gap-4 md:gap-6">
-            <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-              <p className="font-display text-[28px] text-[#1f1f1f] md:text-[34px]">20,000+</p>
-              <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Global Collectors</p>
-            </div>
-            <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-              <Image
-                src="/google-logo.png"
-                alt="Google"
-                width={28}
-                height={28}
-                className="mx-auto h-7 w-7"
-              />
-              <p className="mt-2 font-display text-[28px] text-[#1f1f1f] md:text-[34px]">5.0</p>
-              <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Google Reviews</p>
-            </div>
-            <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-              <Image
-                src="/trustpilot-logo.svg"
-                alt="Trustpilot"
-                width={90}
-                height={22}
-                className="mx-auto h-[18px] w-auto"
-              />
-              <p className="mt-2 font-display text-[28px] text-[#126849] md:text-[34px]">4.5</p>
-              <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Excellent Rating</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-          <div className="mx-auto max-w-[1200px]">
-            <h2 className="text-center font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-              Choose Your Portrait
-            </h2>
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {PORTRAIT_SHOWCASE.map(({ type, icon: Icon, title, text, price }) => (
-                <div
-                  key={type}
-                  className="flex flex-col items-center rounded-[16px] border border-[#1f1f1f]/10 bg-white p-6 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]"
-                >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE7DA] text-[#5b4f3f]">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-4 font-display text-[19px] leading-[1.2] text-[#313131]">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-6 text-[#595959]">{text}</p>
-                  <p className="mt-3 font-display text-[18px] text-[#1f1f1f]">
-                    From ₹{price.toLocaleString("en-IN")}
-                  </p>
-                  <Link
-                    href={`/custom-portraits?type=${type}#estimator`}
-                    className="mt-4 inline-flex items-center justify-center rounded-[10px] bg-[#1a1a1a] px-5 py-2 text-[14px] font-medium text-white transition-colors hover:bg-black"
-                  >
-                    Get My Estimate
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-          <div className="mx-auto max-w-[1100px] text-center">
-            <h2 className="font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-              How It Works
-            </h2>
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { step: "1", title: "Choose Type & Size", text: "Pick your portrait type and size — presets or fully custom." },
-                { step: "2", title: "Get an Instant Estimate", text: "See your real, calculated price the moment you enter a size." },
-                { step: "3", title: "Pay 10% to Confirm", text: "Confirm your spot with a 10% deposit. Change your mind after review? Full refund." },
-                { step: "4", title: "We Paint It", text: "Our team reviews your photo, confirms the final price, and your artist gets to work." },
-              ].map(({ step, title, text }) => (
-                <div key={step} className="flex flex-col items-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1f1f1f] font-display text-[18px] text-white">
-                    {step}
-                  </span>
-                  <h3 className="mt-4 font-display text-[19px] text-[#313131]">{title}</h3>
-                  <p className="mt-2 max-w-[260px] text-[14px] leading-6 text-[#595959]">{text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="estimator" className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-          <div className="mx-auto max-w-[900px]">
-            <div className="text-center">
-              <ClipboardCheck className="mx-auto h-8 w-8 text-[#1f1f1f]" />
-              <h2 className="mt-4 font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[38px]">
-                Get Your Instant Estimate
-              </h2>
-              <p className="mt-3 text-[15px] leading-7 text-[#595959] md:text-[16px]">
-                Choose your type and size, upload a reference photo, and pay 10% to confirm your
-                portrait.
+          <section id="estimator" className="scroll-mt-[var(--app-header-h,0px)] px-4 py-14 sm:px-6 md:px-12 md:py-20">
+            <div className="mx-auto max-w-[1200px]">
+              <h2 className="font-display text-[30px] leading-[1.1] md:text-[44px]">See it on your wall, with the price</h2>
+              <p className="mt-3 max-w-[560px] text-[16px] leading-[1.65] text-[#595959] md:text-[17px]">
+                Pick who&apos;s in it and how big. The price updates as you go.
               </p>
+              <div className="mt-8 md:mt-10">
+                <CustomPortraitForm />
+              </div>
             </div>
-            <div className="mt-8">
-              <CustomPortraitForm />
+          </section>
+
+          <PortraitGallery />
+
+          <OccasionDeadlines />
+
+          <PortraitProcess />
+
+          <section className="bg-[#eadfce] px-4 py-14 sm:px-6 md:px-12 md:py-24">
+            <div className="mx-auto max-w-[1200px]">
+              <h2 className="max-w-[620px] font-display text-[30px] leading-[1.1] md:text-[44px]">
+                Look closely. A person painted this.
+              </h2>
+              <p className="mt-4 max-w-[560px] text-[16px] leading-[1.65] text-[#594d42] md:text-[17px]">
+                Up close, you can see every decision the artist made. These are details from portraits we&apos;ve
+                painted for customers.
+              </p>
+              <ul className="mt-10 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr]">
+                {DETAILS.map(({ src, alt, caption }, index) => (
+                  <li key={src} className={index === 0 ? "sm:col-span-2 lg:col-span-1" : undefined}>
+                    <figure>
+                      <span className="relative block h-[340px] overflow-hidden bg-[#d3c2a8] md:h-[440px]">
+                        <Image src={src} alt={alt} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 480px" className="object-cover" />
+                      </span>
+                      <figcaption className="mt-3 font-display text-[18px] leading-snug">{caption}</figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-12 grid gap-8 border-t border-[#1f1f1f]/15 pt-10 md:grid-cols-3">
+                {PROMISES.map(({ title, text }) => (
+                  <li key={title}>
+                    <h3 className="font-display text-[21px] leading-tight">{title}</h3>
+                    <p className="mt-2 text-[15px] leading-[1.65] text-[#594d42]">{text}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-          <div className="mx-auto max-w-[1100px]">
-            <h2 className="text-center font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-              Why a Hand-Painted Portrait
-            </h2>
-            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
-              {WHY_HAND_PAINTED.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="flex flex-col items-center text-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE7DA] text-[#5b4f3f]">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="mt-4 font-display text-[19px] leading-[1.2] text-[#313131]">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-6 text-[#595959]">{text}</p>
-                </div>
-              ))}
+          <section className="px-4 pt-14 sm:px-6 md:px-12 md:pt-24">
+            <div className="mx-auto max-w-[1200px]">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2 className="font-display text-[30px] leading-[1.1] md:text-[44px]">From people who bought from us</h2>
+                <Link href="/reviews" className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium underline underline-offset-4">
+                  <Star className="h-4 w-4 fill-[#d99a2b] text-[#d99a2b]" aria-hidden="true" />
+                  5.0 on Google, 4.5 on Trustpilot
+                </Link>
+              </div>
+              <div className="mt-8 grid gap-8 md:mt-10 md:grid-cols-3 md:gap-10">
+                {REVIEWS.map(({ name, place, text }) => (
+                  <figure key={name} className="border-t-2 border-[#c2673d] pt-5">
+                    <blockquote className="font-display text-[20px] leading-[1.4] md:text-[22px]">
+                      &ldquo;{text}&rdquo;
+                    </blockquote>
+                    <figcaption className="mt-4 text-[14px] text-[#595959]">
+                      {name}, {place}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <FAQSection title="Custom Portraits FAQ" items={FAQ_ITEMS} />
+          <FAQSection title="Custom Portraits FAQ" items={FAQ_ITEMS} />
 
-        <section className="px-4 py-12 text-center sm:px-6 md:px-12 md:py-16">
-          <p className="text-[15px] text-[#595959]">
-            Looking for a fully bespoke concept instead of a portrait?{" "}
+          <p className="px-4 pb-14 text-center text-[15px] text-[#595959] md:pb-20">
+            Want something other than a portrait?{" "}
             <Link href="/custom-order" className="font-medium text-[#1f1f1f] underline underline-offset-2">
               Visit Custom Paintings
             </Link>
           </p>
-        </section>
-      </main>
+
+          <PortraitFinalCta />
+        </main>
+        <PortraitStickyBar />
+      </PortraitOrderProvider>
     </>
   );
 };

@@ -28,6 +28,11 @@ test.describe("Custom Portraits deposit", () => {
         buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46]),
       });
 
+    // The photo added in the hero carries through to the estimator's steps.
+    await page.getByRole("button", { name: "Next: your photo" }).click();
+    await expect(page.getByRole("button", { name: "Remove reference.jpg" })).toBeVisible();
+    await page.getByRole("button", { name: "Next: your details" }).click();
+
     await page.getByPlaceholder("Enter your name").fill("Test User");
     await page.getByPlaceholder("you@email.com").fill("test@example.com");
     await page.getByPlaceholder("+91 00000 00000").fill("9999999999");
@@ -54,5 +59,22 @@ test.describe("Custom Portraits deposit", () => {
 
     await expect(page.getByText("Your Portrait Request Is Confirmed!")).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText("Order #999002")).toBeVisible();
+  });
+
+  test("applies a site offer code to the full price and rejects unknown codes", async ({ page }) => {
+    await page.goto("/custom-portraits");
+    await page.getByRole("button", { name: "Have a discount code?" }).click();
+    const input = page.getByLabel("Discount code");
+
+    await input.fill("NOPE");
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByText("That code isn't valid for custom portraits.")).toBeVisible();
+
+    await input.fill("artace15");
+    await input.press("Enter");
+    await expect(page.getByText("ARTACE15 applied, 15% off")).toBeVisible();
+    // Single portrait at 12" x 12": 4,500 less 15% is 3,825, and 10% of that is 383.
+    await expect(page.locator("#estimator").getByText("₹3,825")).toBeVisible();
+    await expect(page.locator("#estimator").getByText("₹383")).toBeVisible();
   });
 });
