@@ -161,7 +161,8 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
     id: "gifts-and-rewards",
     title: "Gift cards and rewards",
     facts: [
-      "Artace Gift Cards come in INR 1,000, 2,500, 5,000 and 10,000, are delivered instantly by email, and never expire.",
+      "Artace Gift Cards come in INR 1,000, 2,500, 5,000 and 10,000, are delivered instantly by email, and never expire. The buyer can add artwork and a message, then share the card on WhatsApp or download it.",
+      "Gift cards work at the normal checkout, including for Samora products, and can be combined with a coupon and Artace Rewards points. Unused balance stays on the card. They cannot be used for custom portrait deposits and are not refundable.",
       "Artace Rewards: earn 1 point per INR 100 spent; 1 point = INR 1; redeem from 100 points; points do not expire.",
     ],
     links: [

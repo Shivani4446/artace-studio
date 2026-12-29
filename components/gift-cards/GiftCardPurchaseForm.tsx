@@ -1,7 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { ArrowRight, Check, Lock } from "lucide-react";
 import { DENOMINATIONS } from "@/lib/gift-cards/constants";
+import {
+  GIFT_DESIGNS,
+  GIFT_PICKS,
+  MAX_MESSAGE_LENGTH,
+  MAX_NAME_LENGTH,
+  formatInr,
+} from "@/lib/gift-cards/designs";
+import GiftCardFace from "./GiftCardFace";
+import { trackGiftCard, useGiftCard } from "./GiftCardProvider";
+import GiftCardReady, { type ReadyCard } from "./GiftCardReady";
 
 // Razorpay type definitions and script-loading pattern copied verbatim from
 // components/custom-portraits/CustomPortraitForm.tsx — the proven, working
@@ -58,55 +70,64 @@ type VerifyPayload = {
   giftCardCode?: string;
 };
 
-type Stage = "idle" | "submitting" | "verifying" | "confirmed";
+type Stage = "idle" | "submitting" | "verifying";
+
+const loadRazorpay = () =>
+  new Promise<NonNullable<Window["Razorpay"]>>((resolve, reject) => {
+    if (window.Razorpay) return resolve(window.Razorpay);
+    const fail = () => reject(new Error("Payment could not load. Check your connection and try again."));
+    let script = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout="true"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.dataset.razorpayCheckout = "true";
+      document.body.appendChild(script);
+    }
+    const current = script;
+    current.addEventListener("load", () => (window.Razorpay ? resolve(window.Razorpay) : fail()), { once: true });
+    current.addEventListener(
+      "error",
+      () => {
+        // Drop the failed tag so the next attempt fetches it again.
+        current.remove();
+        fail();
+      },
+      { once: true }
+    );
+  });
+
+const inputClass =
+  "min-h-[50px] w-full rounded-[12px] border border-black/20 bg-white px-4 text-[16px] text-[#1a1a1a] outline-none transition-colors placeholder:text-[#767068] focus:border-[#1a1a1a] focus:ring-2 focus:ring-[#1a1a1a]/15";
+const labelClass = "flex flex-col gap-2 text-[14px] font-medium text-[#313131]";
+const legendClass = "font-display text-[20px] text-[#1f1f1f] md:text-[22px]";
 
 const GiftCardPurchaseForm = () => {
-  const [amount, setAmount] = useState<number>(DENOMINATIONS[0]);
+  const { amount, setAmount, design, setDesign, to, setTo, message, setMessage } = useGiftCard();
   const [purchaserName, setPurchaserName] = useState("");
   const [purchaserEmail, setPurchaserEmail] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
-  const [confirmedCode, setConfirmedCode] = useState("");
-  const [isRazorpayReady, setIsRazorpayReady] = useState(false);
+  const [ready, setReady] = useState<ReadyCard | null>(null);
+  const readyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.Razorpay) {
-      setIsRazorpayReady(true);
-      return;
-    }
+    if (ready) readyRef.current?.scrollIntoView({ block: "center" });
+  }, [ready]);
 
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[data-razorpay-checkout="true"]'
-    );
-    if (existingScript) {
-      existingScript.addEventListener("load", () => setIsRazorpayReady(true));
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.dataset.razorpayCheckout = "true";
-    script.onload = () => setIsRazorpayReady(true);
-    script.onerror = () => setError("Payment could not load. Refresh and try again.");
-    document.body.appendChild(script);
-  }, []);
-
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (stage !== "idle") return;
     setError("");
     if (!purchaserName.trim() || !purchaserEmail.trim()) {
       setError("Please enter your name and email.");
-      return;
-    }
-    if (!isRazorpayReady || !window.Razorpay) {
-      setError("Payment is still loading. Please try again in a moment.");
       return;
     }
 
     setStage("submitting");
 
     try {
+      const Razorpay = await loadRazorpay();
       const response = await fetch("/api/gift-cards", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -120,8 +141,9 @@ const GiftCardPurchaseForm = () => {
 
       const orderId = payload.orderId;
       const orderKey = payload.orderKey;
+      const orderNumber = payload.orderNumber || String(orderId);
 
-      const razorpay = new window.Razorpay({
+      const razorpay = new Razorpay({
         key: payload.razorpay.keyId,
         amount: payload.razorpay.amount,
         currency: payload.razorpay.currency,
@@ -159,8 +181,17 @@ const GiftCardPurchaseForm = () => {
               return;
             }
 
-            setConfirmedCode(verifyPayload.giftCardCode || "");
-            setStage("confirmed");
+            trackGiftCard("purchased", { value: amount, currency: "INR", design });
+            setReady({
+              code: verifyPayload.giftCardCode || "",
+              orderNumber,
+              amount,
+              design,
+              to: to.trim(),
+              from: purchaserName.trim(),
+              message: message.trim(),
+              email: purchaserEmail.trim(),
+            });
           } catch {
             setStage("idle");
             setError("Payment completed, but verification failed. Please contact support.");
@@ -174,58 +205,164 @@ const GiftCardPurchaseForm = () => {
     }
   };
 
-  if (stage === "confirmed") {
+  if (ready) {
     return (
-      <div className="rounded-[18px] bg-white p-8 text-center">
-        <p className="font-display text-[22px] text-[#1f1f1f]">Your gift card is ready!</p>
-        <p className="mt-3 font-mono text-[20px] tracking-wide text-[#1f1f1f]">{confirmedCode}</p>
-        <p className="mt-2 text-sm text-[#666]">We&apos;ve also emailed this code to {purchaserEmail}.</p>
+      <div ref={readyRef}>
+        <GiftCardReady card={ready} />
       </div>
     );
   }
 
   return (
-    <div className="rounded-[18px] bg-white p-8">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {DENOMINATIONS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setAmount(value)}
-            className={`rounded-[12px] border px-4 py-3 text-sm font-semibold transition-colors ${
-              amount === value ? "border-[#1f1f1f] bg-[#1f1f1f] text-white" : "border-black/10 text-[#1f1f1f] hover:bg-[#f5f0e8]"
-            }`}
-          >
-            ₹{value.toLocaleString("en-IN")}
-          </button>
-        ))}
+    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="lg:sticky lg:top-36 lg:self-start">
+        <GiftCardFace design={design} amount={amount} to={to} from={purchaserName} message={message} />
+        <p className="mt-4 text-[14px] leading-relaxed text-[#595959]">
+          This is the card you&apos;ll share. The code appears on it once you&apos;ve paid.
+        </p>
       </div>
 
-      <input
-        type="text"
-        value={purchaserName}
-        onChange={(e) => setPurchaserName(e.target.value)}
-        placeholder="Your name"
-        className="mt-4 min-h-11 w-full rounded-[10px] border border-black/10 bg-[#fcfaf7] px-4 py-3 text-[15px] outline-none focus:border-[#1f1f1f]/35"
-      />
-      <input
-        type="email"
-        value={purchaserEmail}
-        onChange={(e) => setPurchaserEmail(e.target.value)}
-        placeholder="Your email"
-        className="mt-3 min-h-11 w-full rounded-[10px] border border-black/10 bg-[#fcfaf7] px-4 py-3 text-[15px] outline-none focus:border-[#1f1f1f]/35"
-      />
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-8 rounded-[24px] border border-black/10 bg-white p-5 md:p-8">
+        <fieldset>
+          <legend className={legendClass}>How much?</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {DENOMINATIONS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={amount === value}
+                onClick={() => setAmount(value)}
+                className={`app-press min-h-[52px] rounded-[12px] border-2 text-[16px] font-semibold tabular-nums transition-colors ${
+                  amount === value ? "border-[#1f1f1f] bg-[#1f1f1f] text-white" : "border-black/10 text-[#1f1f1f] hover:border-black/40"
+                }`}
+              >
+                {formatInr(value)}
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite" className="mt-3 text-[14px] leading-relaxed text-[#595959]">
+            {GIFT_PICKS.find((picks) => picks.amount === amount)?.summary}
+          </p>
+        </fieldset>
 
-      {error ? <p className="mt-3 text-sm text-[#b42318]">{error}</p> : null}
+        <fieldset>
+          <legend className={legendClass}>Choose the artwork</legend>
+          <div className="mt-3 grid grid-cols-5 gap-2">
+            {GIFT_DESIGNS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={design === item.id}
+                onClick={() => setDesign(item.id)}
+                className="app-press flex flex-col gap-1.5 text-center text-[12px] leading-tight text-[#313131]"
+              >
+                <span
+                  className={`relative block aspect-square w-full overflow-hidden rounded-[10px] ring-offset-2 transition-shadow ${
+                    design === item.id ? "ring-2 ring-[#1f1f1f]" : "ring-1 ring-black/10 hover:ring-black/40"
+                  }`}
+                >
+                  <Image src={item.image} alt="" fill sizes="100px" className="object-cover" />
+                  {design === item.id && (
+                    <span className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1f1f1f] text-white">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                  )}
+                </span>
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-      <button
-        type="button"
-        onClick={handleSubmit}
-        disabled={stage === "submitting" || stage === "verifying"}
-        className="mt-5 inline-flex w-full items-center justify-center rounded-[12px] bg-[#1a1a1a] px-7 py-3 text-[16px] font-medium text-white transition-colors hover:bg-black disabled:opacity-60"
-      >
-        {stage === "idle" ? `Buy Gift Card — ₹${amount.toLocaleString("en-IN")}` : "Processing..."}
-      </button>
+        <fieldset className="flex flex-col gap-4">
+          <legend className={`mb-3 ${legendClass}`}>Make it personal</legend>
+          <label className={labelClass}>
+            Who is it for? (Optional)
+            <input
+              type="text"
+              value={to}
+              maxLength={MAX_NAME_LENGTH}
+              onChange={(event) => setTo(event.target.value)}
+              placeholder="Their name"
+              className={inputClass}
+            />
+          </label>
+          <label className={labelClass}>
+            Your message (Optional)
+            <textarea
+              value={message}
+              rows={2}
+              maxLength={MAX_MESSAGE_LENGTH}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder="Pick something you'll love looking at every day."
+              className={`${inputClass} py-3`}
+            />
+            <span className="text-[13px] font-normal text-[#6b655c]">
+              {MAX_MESSAGE_LENGTH - message.length} characters left
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className={`mb-3 ${legendClass}`}>Your details</legend>
+          <label className={labelClass}>
+            Your name
+            <input
+              type="text"
+              autoComplete="name"
+              required
+              maxLength={MAX_NAME_LENGTH}
+              value={purchaserName}
+              onChange={(event) => setPurchaserName(event.target.value)}
+              placeholder="Enter your name"
+              className={inputClass}
+            />
+          </label>
+          <label className={labelClass}>
+            Your email
+            <input
+              type="email"
+              autoComplete="email"
+              required
+              value={purchaserEmail}
+              onChange={(event) => setPurchaserEmail(event.target.value)}
+              placeholder="you@email.com"
+              className={inputClass}
+            />
+          </label>
+          <p className="text-[14px] leading-relaxed text-[#595959] sm:col-span-2">
+            The code is emailed to you, not to them, so you decide when to share it.
+          </p>
+        </fieldset>
+
+        <div>
+          {error && (
+            <p role="alert" className="mb-4 rounded-[10px] bg-red-50 px-4 py-3 text-[14px] text-red-800">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={stage !== "idle"}
+            className="app-press inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#1a1a1a] px-5 text-[16px] font-medium text-white transition-colors hover:bg-black disabled:opacity-60"
+          >
+            {stage === "idle" ? (
+              <>
+                <Lock className="h-4 w-4" aria-hidden="true" />
+                Pay {formatInr(amount)} and get the card
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            ) : stage === "verifying" ? (
+              "Confirming payment..."
+            ) : (
+              "Opening payment..."
+            )}
+          </button>
+          <p className="mt-3 text-[14px] leading-relaxed text-[#595959]">
+            Secure payment through Razorpay. Gift cards can&apos;t be refunded, but they never expire.
+          </p>
+        </div>
+      </form>
     </div>
   );
 };
