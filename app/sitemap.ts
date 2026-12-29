@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getSiteOrigin } from "@/lib/site";
 import { getAllArtists } from "@/lib/artists/directory";
 import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
+import { ROOM_LINKS } from "@/lib/rooms-nav";
 import { hasSamoraTag } from "@/lib/samora/products";
 import {
   blogAuthorPath,
@@ -25,7 +26,6 @@ const PRODUCTS_PER_PAGE = 100;
 const MAX_PRODUCT_PAGES = 50;
 const BLOG_POSTS_PER_PAGE = 100;
 const MAX_BLOG_PAGES = 20;
-const ROOM_SLUGS = ["pooja-room", "living-room", "bedroom", "dining-room"];
 // Category slugs that next.config.ts permanently (308) redirects elsewhere —
 // the sitemap should only ever list the redirect's destination, never a URL
 // that immediately bounces.
@@ -195,8 +195,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // /checkout, /wishlist for the main site.
   ];
 
-  const roomPages: MetadataRoute.Sitemap = ROOM_SLUGS.map((slug) => ({
-    url: `${baseUrl}/rooms/${slug}`,
+  const roomPages: MetadataRoute.Sitemap = ["/rooms", ...ROOM_LINKS.map((room) => room.href)].map((path) => ({
+    url: `${baseUrl}${path}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: 0.7,

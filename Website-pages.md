@@ -163,6 +163,15 @@ Artists saw no views on dashboard.artacestudio.com because the storefront never 
 - **Privacy**: no cookies or stored ids. The visitor id is a daily SHA-256 of secret + IST date + IP + user agent, computed here and never stored; the portal hashes it again and deletes it after 2 days. Products that aren't portal artworks are ignored by the portal.
 - Verified offline: the real route handler (fetch stubbed) forwards only the valid view and wishlist events, and the portal's own `verifyEventsSignature` + `eventsSchema` accept them (and reject a tampered body).
 
+### Rooms archive and redesigned room pages (29 Dec 2026)
+`/rooms` is new, and `/rooms/[slug]` replaces the four copy-pasted room pages (same URLs). Six rooms added: entryway, hallway, kids-room, meditation-room, home-office, office.
+- **To add a room**: add it to `ROOM_NAV` (`lib/rooms-nav.ts`) and its copy to `ROOM_CONTENT` (`lib/rooms-content.ts`). Menus, footer, archive, sitemap and llms.txt follow. Keep copy out of `rooms-nav.ts`: the navbar loads it on every page.
+- **Products** are curated by slug. `lib/rooms.ts` drops sold-out and deleted products automatically. Products with sizes get "Choose size" instead of one-tap add to cart.
+- **Interactive parts** (`components/rooms/`): `WallPreview` (painting and furniture drawn to scale on a 10 ft wall), `ArtFinder`, `RoomCollection` filters, `VastuCompass`. A painting whose main photo is framed or a set goes in `NOT_PREVIEWABLE`.
+- **Photos** in `public/rooms/` are copies of our own product lifestyle photos, so each new room's hero links to the painting shown.
+- Shipping, returns and payment wording follows `lib/llm-info/content.ts`. Vastu text describes tradition and never promises results.
+- Tests: `e2e/rooms.spec.ts`.
+
 ---
 
 ## Environment quirks discovered (none were bugs in this engagement's own code)

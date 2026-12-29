@@ -1,75 +1,66 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { ROOMS } from "@/lib/rooms-content";
 
-const ROOM_TILES = [
-  {
-    title: "For the Living Room",
-    description: "A statement that greets every guest",
-    image: "/images/living-room.jpeg",
-    alt: "Living room styled with a statement canvas painting",
-    href: "/rooms/living-room",
-  },
-  {
-    title: "For the Pooja Room",
-    description: "Devotional art with quiet reverence",
-    image: "/images/pooja-room.jpeg",
-    alt: "Pooja room altar with devotional wall art",
-    href: "/rooms/pooja-room",
-  },
-  {
-    title: "For the Bedroom",
-    description: "A quiet retreat, styled around you",
-    image: "/images/bedroom.jpeg",
-    alt: "Bedroom styled with a calming wall painting",
-    href: "/rooms/bedroom",
-  },
-  {
-    title: "For the Dining Room",
-    description: "Where every gathering finds its backdrop",
-    image: "/images/dining-room.jpeg",
-    alt: "Dining room styled with warm wall art",
-    href: "/rooms/dining-room",
-  },
-] as const;
+const FEATURED = ROOMS.slice(0, 5);
+const MORE = ROOMS.slice(5);
 
 const ShopByRoom = () => {
   return (
     <section className="w-full bg-[#f4f2ee] py-14 md:py-20">
       <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12">
-        <p className="text-[16px] leading-[1.5] text-[#767676] md:text-[18px]">
-          Shop by Room
-        </p>
-        <h2 className="mt-4 font-display text-[32px] leading-[1.08] text-[#1f1f1f] sm:text-[40px] md:mt-5 md:text-[52px]">
-          Find the Piece Your Space Is Waiting For
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          <h2 className="max-w-[760px] font-display text-[32px] leading-[1.08] text-[#1f1f1f] sm:text-[40px] md:text-[52px]">
+            Find the Piece Your Space Is Waiting For
+          </h2>
+          <Link
+            href="/rooms"
+            className="group inline-flex min-h-11 items-center gap-2 text-[16px] font-medium text-[#1f1f1f]"
+          >
+            Shop all rooms
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
+        </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
-          {ROOM_TILES.map((room) => (
+        <div className="rooms-panels rooms-scroller -mx-6 mt-8 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 md:mx-0 md:mt-12 md:px-0 lg:overflow-visible">
+          {FEATURED.map((room) => (
             <Link
-              key={room.title}
-              href={room.href}
-              className="group relative block min-h-[280px] overflow-hidden rounded-xl bg-[#d6d2ca] md:min-h-[360px]"
+              key={room.slug}
+              href={`/rooms/${room.slug}`}
+              className="rooms-panel relative block h-[340px] min-w-[74vw] snap-start overflow-hidden rounded-xl bg-[#d6d2ca] sm:min-w-[320px] lg:h-[440px] lg:min-w-0"
             >
               <Image
-                src={room.image}
-                alt={room.alt}
+                src={room.image.src}
+                alt={room.image.alt}
                 fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
+                className="object-cover"
+                sizes="(max-width: 639px) 75vw, (max-width: 1023px) 320px, 50vw"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5">
-                <h3 className="font-display text-[19px] leading-[1.15] text-white md:text-[22px]">
-                  {room.title}
-                </h3>
-                <p className="mt-1 font-inter text-[13px] text-white/80 md:text-[14px]">
-                  {room.description}
-                </p>
-              </div>
+              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+              <span className="absolute inset-x-5 bottom-5 text-white">
+                <span className="block font-display text-[22px] leading-[1.15]">{room.name}</span>
+                <span className="rooms-panel-detail mt-1 hidden whitespace-nowrap font-inter text-[14px] text-white/85 lg:block">
+                  {room.tagline}
+                </span>
+              </span>
             </Link>
           ))}
         </div>
+
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {MORE.map((room) => (
+            <li key={room.slug}>
+              <Link
+                href={`/rooms/${room.slug}`}
+                className="app-press inline-flex min-h-11 items-center rounded-full border border-[#1f1f1f]/20 bg-white px-4 text-[14px] font-medium text-[#1f1f1f] transition-colors hover:border-[#1f1f1f]"
+              >
+                {room.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

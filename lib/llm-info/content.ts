@@ -9,6 +9,7 @@
 // Keep it in sync when prices, policies or contact details change, and bump
 // LLM_INFO_LAST_UPDATED. Do not add claims that are not confirmed.
 
+import { ROOM_LINKS } from "@/lib/rooms-nav";
 import { buildSiteUrl } from "@/lib/site";
 
 export const LLM_INFO_LAST_UPDATED = "2026-11-28";
@@ -104,10 +105,8 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
       { label: "Landscape and cityscape paintings", path: "/collections/landscapes-cityscapes-paintings" },
       { label: "Madhubani art", path: "/collections/madhubani-art" },
       { label: "Warli paintings", path: "/warli-paintings" },
-      { label: "Paintings for the living room", path: "/rooms/living-room" },
-      { label: "Paintings for the bedroom", path: "/rooms/bedroom" },
-      { label: "Paintings for the dining room", path: "/rooms/dining-room" },
-      { label: "Paintings for the pooja room", path: "/rooms/pooja-room" },
+      { label: "Paintings by room", path: "/rooms" },
+      ...ROOM_LINKS.map((room) => ({ label: `Paintings by room: ${room.name}`, path: room.href })),
       { label: "Artists", path: "/artists" },
     ],
   },

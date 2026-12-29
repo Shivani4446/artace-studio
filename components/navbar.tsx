@@ -38,6 +38,7 @@ import {
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
+import { ROOM_LINKS } from "@/lib/rooms-nav";
 import LogoutButton from "@/components/auth/LogoutButton";
 import CurrencyDropdown from "@/components/currency/CurrencyDropdown";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
@@ -87,12 +88,7 @@ const resourceMenuGroups = [
   },
 ];
 
-const roomLinks = [
-  { name: "Bedroom", href: "/rooms/bedroom" },
-  { name: "Living Room", href: "/rooms/living-room" },
-  { name: "Dining Room", href: "/rooms/dining-room" },
-  { name: "Pooja Room", href: "/rooms/pooja-room" },
-];
+const roomLinks = [{ name: "All Rooms", href: "/rooms" }, ...ROOM_LINKS];
 
 const worldwideLinks = [
   { name: "United States", href: "/original-paintings-for-sale-usa" },

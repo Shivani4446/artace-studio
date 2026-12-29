@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ARTIST_DASHBOARD_LINKS } from "@/lib/artists/dashboard";
 import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
+import { ROOM_LINKS } from "@/lib/rooms-nav";
 import { getCollectionHref } from "@/utils/collections";
 
 type FooterSection = {
@@ -48,10 +49,8 @@ const footerSections: FooterSection[] = [
   {
     title: "Shop by Room",
     links: [
-      { label: "Bedroom", href: "/rooms/bedroom" },
-      { label: "Living Room", href: "/rooms/living-room" },
-      { label: "Dining Room", href: "/rooms/dining-room" },
-      { label: "Pooja Room", href: "/rooms/pooja-room" },
+      { label: "All Rooms", href: "/rooms" },
+      ...ROOM_LINKS.map((room) => ({ label: room.name, href: room.href })),
     ],
   },
   {
