@@ -14,7 +14,7 @@ export default function PortraitStickyBar() {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
-    const targets = ["portrait-hero", "estimator"]
+    const targets = ["portrait-hero", "portrait-match", "estimator"]
       .map((id) => document.getElementById(id))
       .filter((element) => element !== null);
     const visible = new Set<Element>(targets);

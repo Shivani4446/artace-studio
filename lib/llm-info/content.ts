@@ -12,7 +12,7 @@
 import { ROOM_LINKS } from "@/lib/rooms-nav";
 import { buildSiteUrl } from "@/lib/site";
 
-export const LLM_INFO_LAST_UPDATED = "2026-11-28";
+export const LLM_INFO_LAST_UPDATED = "2026-12-29";
 
 export type LlmInfoLink = { label: string; path: string };
 
@@ -117,7 +117,7 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
       "Customers can commission an original painting to their own idea, size and colours, or a hand-painted portrait from their photos.",
       "Custom artworks and portraits take about 4-5 days to make.",
       "Progress is shared with the customer at each stage, and every commission includes a Certificate of Authenticity.",
-      "Portrait types: Single, Couple, Family and Baby. Starting prices at 12x12 inches: Single INR 4,500; Couple INR 5,500; Family INR 6,800; Baby INR 4,000. Price scales with size, from 4 to 72 inches per side.",
+      "Portrait types: Single, Couple, Family and Baby. Starting prices at 12x12 inches: Single INR 4,500; Couple INR 5,500; Family INR 6,800; Baby INR 4,000. Larger sizes cost more in total but less per square inch: a Single portrait is INR 8,150 at 16x20 inches and INR 17,250 at 24x36 inches. Sizes run from 4 to 72 inches per side.",
       "Custom portraits start with a 10% deposit, fully refunded if the customer declines the concept.",
     ],
     links: [

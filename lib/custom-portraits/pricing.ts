@@ -17,6 +17,13 @@ const BASE_PRICE_BY_TYPE: Record<PortraitType, number> = {
 // The 12" x 12" reference size the base prices above are quoted at.
 export const BASE_AREA_SQIN = 12 * 12;
 
+// Above the reference size, price grows slower than area: a bigger canvas adds
+// background and paint, but the faces, where most of the work is, don't take
+// proportionally longer. 1 would be straight area pricing; lower is gentler on
+// large sizes. The server charges from this same function.
+export const SIZE_PRICE_EXPONENT = 0.75;
+const PRICE_STEP_INR = 50;
+
 export const MIN_DIMENSION_INCHES = 4;
 export const MAX_DIMENSION_INCHES = 72;
 export const DEPOSIT_RATE = 0.1;
@@ -35,6 +42,13 @@ export const CUSTOM_PORTRAIT_DEPOSIT_PRODUCT_ID = 4317;
 
 export const isPortraitType = (value: unknown): value is PortraitType =>
   value === "single" || value === "couple" || value === "family" || value === "baby";
+
+/** Full price in INR. At or below the reference size it scales straight with area. */
+const getFullPrice = (basePrice: number, area: number) => {
+  const ratio = area / BASE_AREA_SQIN;
+  if (ratio <= 1) return Math.round(basePrice * ratio);
+  return Math.floor((basePrice * ratio ** SIZE_PRICE_EXPONENT) / PRICE_STEP_INR) * PRICE_STEP_INR;
+};
 
 export type PortraitEstimate = {
   /** Before any discount code. */
@@ -59,9 +73,7 @@ export const calculatePortraitEstimate = (input: {
   if (width < MIN_DIMENSION_INCHES || width > MAX_DIMENSION_INCHES) return null;
   if (height < MIN_DIMENSION_INCHES || height > MAX_DIMENSION_INCHES) return null;
 
-  const basePrice = BASE_PRICE_BY_TYPE[input.portraitType];
-  const area = width * height;
-  const fullPrice = Math.round((basePrice * area) / BASE_AREA_SQIN);
+  const fullPrice = getFullPrice(BASE_PRICE_BY_TYPE[input.portraitType], width * height);
   const estimatedPrice = Math.round((fullPrice * (100 - (input.discountPercent ?? 0))) / 100);
   const depositAmount = Math.round(estimatedPrice * DEPOSIT_RATE);
 

@@ -8,6 +8,7 @@ import PortraitFinalCta from "@/components/custom-portraits/PortraitFinalCta";
 import PortraitGallery from "@/components/custom-portraits/PortraitGallery";
 import PortraitHero from "@/components/custom-portraits/PortraitHero";
 import PortraitOrderProvider from "@/components/custom-portraits/PortraitOrderProvider";
+import PortraitMatcher from "@/components/custom-portraits/PortraitMatcher";
 import PortraitProcess from "@/components/custom-portraits/PortraitProcess";
 import PortraitStickyBar from "@/components/custom-portraits/PortraitStickyBar";
 import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
@@ -77,12 +78,12 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: "How is my price estimate calculated?",
     answer:
-      "We start from a real base price for your portrait type at our 12\" x 12\" reference size (Single from ₹4,500, Couple ₹5,500, Family ₹6,800, Baby ₹4,000), then scale it proportionally by the area of the size you choose. Our team confirms the final price after seeing your photo, before any painting begins.",
+      "We start from a real base price for your portrait type at our 12\" x 12\" reference size (Single from ₹4,500, Couple ₹5,500, Family ₹6,800, Baby ₹4,000), then adjust it for the size you choose. Larger portraits cost more in total but less per square inch, because the faces take most of the time at any size. Our team confirms the final price after seeing your photo, before any painting begins.",
   },
   {
     question: "What sizes are available?",
     answer:
-      "Choose from our popular presets (12\"x12\", 16\"x20\", 24\"x36\") or enter any custom size between 4\" and 72\" on each side — your estimate updates instantly.",
+      "Choose from our popular presets (12\"x12\", 16\"x20\", 18\"x24\", 24\"x36\") or enter any custom size between 4\" and 72\" on each side — your estimate updates instantly.",
   },
   {
     question: "What happens after I pay the deposit?",
@@ -153,6 +154,8 @@ const CustomPortraitsPage = () => {
       <PortraitOrderProvider>
         <main className="bg-[#f4f2ee] text-[#1f1f1f]">
           <PortraitHero />
+
+          <PortraitMatcher />
 
           <section id="estimator" className="scroll-mt-[var(--app-header-h,0px)] px-4 py-14 sm:px-6 md:px-12 md:py-20">
             <div className="mx-auto max-w-[1200px]">

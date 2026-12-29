@@ -77,4 +77,34 @@ test.describe("Custom Portraits deposit", () => {
     await expect(page.locator("#estimator").getByText("₹3,825")).toBeVisible();
     await expect(page.locator("#estimator").getByText("₹383")).toBeVisible();
   });
+
+  test("size guide fills the estimator, and large sizes cost less than straight area pricing", async ({ page }) => {
+    await page.goto("/custom-portraits");
+    const guide = page.locator("#portrait-match");
+    const estimator = page.locator("#estimator");
+
+    await guide.getByRole("button", { name: "One person" }).click();
+    await guide.getByRole("button", { name: "Above the sofa" }).click();
+    await expect(guide.getByText("₹17,250 in total")).toBeVisible();
+
+    await guide.getByRole("button", { name: "Up to ₹12,500" }).click();
+    await expect(guide.getByText("₹10,250 in total")).toBeVisible();
+    await expect(guide.getByText(/A larger size would fill the wall better/)).toBeVisible();
+
+    await guide.getByRole("button", { name: "Use this size" }).click();
+    await expect(estimator.getByRole("button", { name: /18" x 24"/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(estimator.getByText("₹1,025", { exact: true })).toBeVisible();
+    // Total = today's deposit plus the balance.
+    await expect(estimator.getByText("₹9,225")).toBeVisible();
+  });
+
+  test("size guide replaces a typed custom size", async ({ page }) => {
+    await page.goto("/custom-portraits");
+    const estimator = page.locator("#estimator");
+    await estimator.getByRole("button", { name: "Custom size" }).click();
+    await estimator.getByLabel("Width (inches)").fill("30");
+    await page.locator("#portrait-match").getByRole("button", { name: "Use this size" }).click();
+    await expect(estimator.getByLabel("Width (inches)")).toHaveCount(0);
+    await expect(estimator.getByRole("button", { name: /16" x 20"/ })).toHaveAttribute("aria-pressed", "true");
+  });
 });

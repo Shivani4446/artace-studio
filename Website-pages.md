@@ -93,6 +93,8 @@ Single/Couple/Family/Baby portraits, hand-painted from a customer photo.
   - Art is nine real commissions, listed in `lib/custom-portraits/gallery.ts` with web-sized crops in `public/portrait-art/`. Artists are credited only where the painting is signed.
   - Site offer codes work here (`lib/custom-portraits/discount.ts`). The discount comes off the full price and the 10% deposit is taken on the reduced price. It is recorded on the order (note + `Discount` meta) rather than sent as a WooCommerce coupon, which would discount only the deposit. **The balance must be invoiced from the reduced price.**
   - Refunds (user-confirmed 2026-12-26): 100% of the deposit for custom portraits if the concept is declined; the 90% rule applies to other custom paintings only.
+  - **Size pricing (2026-12-29)**: above 12x12 the price grows with area to the power `SIZE_PRICE_EXPONENT` (0.75, `lib/custom-portraits/pricing.ts`), rounded down to ₹50. 12x12 and smaller are unchanged. Client and server share the function. To soften or firm up large sizes, change that one number, then the example prices in `lib/llm-info/content.ts` and `e2e/custom-portraits.spec.ts`.
+  - **Size guide** (`PortraitMatcher`, logic in `lib/custom-portraits/sizes.ts`): people, place and budget give a suggested size with estimated face height, and an honest caution when the budget forces a compromise. GA4 event `portrait_match_used`.
   - GA4 events: `portrait_photo_added`, `portrait_step`, `portrait_occasion_selected`, `portrait_deposit_paid`.
 
 ### `/art-care` — Art Care Guide

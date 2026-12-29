@@ -13,6 +13,7 @@ import {
 } from "@/lib/custom-portraits/pricing";
 import { formatDay, getDeadline, getUpcomingOccasions, todayInIndia } from "@/lib/custom-portraits/occasions";
 import { SAMPLE_BY_TYPE } from "@/lib/custom-portraits/gallery";
+import { SIZE_PRESETS } from "@/lib/custom-portraits/sizes";
 import { useNow } from "./OccasionDeadlines";
 import PhotoPicker from "./PhotoPicker";
 import PortraitPreview from "./PortraitPreview";
@@ -33,14 +34,6 @@ const TYPE_NOTES: Record<PortraitType, string> = {
   family: "The whole family",
   baby: "Your little one",
 };
-
-type SizePreset = { label: string; hint: string; width: number; height: number };
-
-const SIZE_PRESETS: SizePreset[] = [
-  { label: '12" x 12"', hint: "Desk, shelf or small wall", width: 12, height: 12 },
-  { label: '16" x 20"', hint: "Bedroom or hallway", width: 16, height: 20 },
-  { label: '24" x 36"', hint: "Above a sofa or bed", width: 24, height: 36 },
-];
 
 const WHATSAPP_URL =
   "https://wa.me/919657609102?text=Hi%20Artace%20Studio%2C%20I%20need%20a%20custom%20portrait%20by%20a%20close%20date.%20Can%20you%20help%3F";
@@ -188,6 +181,14 @@ const CustomPortraitForm = () => {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
+
+  // The size can also be set from the size guide above; drop the typed values
+  // when they no longer describe it.
+  useEffect(() => {
+    setCustomSize((current) =>
+      current && (!Object.is(Number(current.width), width) || !Object.is(Number(current.height), height)) ? null : current
+    );
+  }, [width, height]);
 
   // Warm up the payment script once the visitor is about to need it.
   useEffect(() => {
@@ -498,13 +499,15 @@ const CustomPortraitForm = () => {
                       </button>
                     )}
                   </div>
+                  <p className="mt-1 text-[14px] text-[#6b655c]">Larger sizes cost less per square inch.</p>
                   <div className="mt-3 flex flex-col gap-2.5">
                     {SIZE_PRESETS.map((preset, index) => {
-                      const price = calculatePortraitEstimate({
+                      const option = calculatePortraitEstimate({
                         portraitType,
                         widthInches: preset.width,
                         heightInches: preset.height,
-                      })?.estimatedPrice;
+                        discountPercent: discount?.percent,
+                      });
                       return (
                         <button
                           key={preset.label}
@@ -520,7 +523,12 @@ const CustomPortraitForm = () => {
                             <span className="block text-[15px] font-semibold text-[#1f1f1f]">{preset.label}</span>
                             <span className="block text-[13px] text-[#6b655c]">{preset.hint}</span>
                           </span>
-                          {price && <span className="text-[15px] font-medium text-[#1f1f1f]">{rupees(price)}</span>}
+                          {option && (
+                            <span className="shrink-0 text-right">
+                              <span className="block text-[15px] font-semibold text-[#1f1f1f]">{rupees(option.estimatedPrice)}</span>
+                              <span className="block text-[13px] text-[#6b655c]">{rupees(option.depositAmount)} today</span>
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -757,6 +765,12 @@ const CustomPortraitForm = () => {
                 <dt className="text-[16px] font-semibold text-[#1f1f1f]">You pay today (10%)</dt>
                 <dd className="font-display text-[30px] leading-tight text-[#1f1f1f]">
                   <Price value={estimate.depositAmount} />
+                </dd>
+              </div>
+              <div className="mt-1 flex items-baseline justify-between gap-4 text-[14px] text-[#595959]">
+                <dt>Balance, after we confirm your final price</dt>
+                <dd>
+                  <Price value={estimate.estimatedPrice - estimate.depositAmount} />
                 </dd>
               </div>
             </dl>
