@@ -225,7 +225,7 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
     facts: [
       "1,000+ artworks sold, and 20,000+ collectors served worldwide.",
       "Average rating of 4.9 on Google and on the Artace Studio website.",
-      "Exhibited at numerous art exhibitions, including the Trishakti Art Exhibition in Ahmedabad, Gujarat.",
+      "Exhibited at numerous art exhibitions, including the Trishakti Art Exhibition in Rajkot, Gujarat (3 to 5 April 2026).",
       "Featured in local press.",
       "Corporate clients include Runwal Spaces.",
     ],

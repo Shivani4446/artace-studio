@@ -1678,6 +1678,34 @@ html[data-header-hidden] .app-below-header {
   }
 }
 
+/* /exhibition: the gallery lights flicker on. */
+.exhibition-lights {
+  animation: exhibition-lights 1.7s linear both;
+}
+@keyframes exhibition-lights {
+  0%,
+  12% {
+    filter: brightness(0.12);
+  }
+  16% {
+    filter: brightness(0.7);
+  }
+  21% {
+    filter: brightness(0.18);
+  }
+  34% {
+    filter: brightness(0.5);
+  }
+  100% {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exhibition-lights {
+    animation: none;
+  }
+}
+
 /* /reviews: time left on the hero painting being shown. */
 @keyframes reviews-progress {
   from {
