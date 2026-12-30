@@ -12,7 +12,7 @@
 import { ROOM_LINKS } from "@/lib/rooms-nav";
 import { buildSiteUrl } from "@/lib/site";
 
-export const LLM_INFO_LAST_UPDATED = "2026-12-29";
+export const LLM_INFO_LAST_UPDATED = "2026-12-30";
 
 export type LlmInfoLink = { label: string; path: string };
 
@@ -115,6 +115,7 @@ export const LLM_INFO_SECTIONS: LlmInfoSection[] = [
     title: "Custom paintings and portraits",
     facts: [
       "Customers can commission an original painting to their own idea, size and colours, or a hand-painted portrait from their photos.",
+      "Customers describe the idea online or on WhatsApp and pay nothing to get a quote. Artace Studio replies within 24 hours, and the customer approves a concept before painting starts.",
       "Custom artworks and portraits take about 4-5 days to make.",
       "Progress is shared with the customer at each stage, and every commission includes a Certificate of Authenticity.",
       "Portrait types: Single, Couple, Family and Baby. Starting prices at 12x12 inches: Single INR 4,500; Couple INR 5,500; Family INR 6,800; Baby INR 4,000. Larger sizes cost more in total but less per square inch: a Single portrait is INR 8,150 at 16x20 inches and INR 17,250 at 24x36 inches. Sizes run from 4 to 72 inches per side.",

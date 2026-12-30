@@ -176,19 +176,13 @@ export async function POST(request: Request) {
     );
   }
 
+  // The request is saved at this point, so the customer has succeeded even if
+  // our notification email fails. Showing them an error only led to duplicates.
   try {
     const emailResult = await sendEmail(sanitized, orderId);
-    if (emailResult.skipped) {
-      return NextResponse.json(
-        { error: "Order saved, but email is not configured." },
-        { status: 500 }
-      );
-    }
-  } catch {
-    return NextResponse.json(
-      { error: "Order saved, but email delivery failed. Please check email settings." },
-      { status: 500 }
-    );
+    if (emailResult.skipped) console.error(`Custom order ${orderId} saved, but email is not configured.`);
+  } catch (error) {
+    console.error(`Custom order ${orderId} saved, but the notification email failed.`, error);
   }
 
   return NextResponse.json({ ok: true, orderId });
