@@ -15,6 +15,7 @@ import WebVitalsReporter from "@/components/analytics/WebVitalsReporter";
 import { inter } from "@/lib/fonts";
 import CookieConsent from "@/components/consent/CookieConsent";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
+import { ASSET_RECOVERY_SCRIPT } from "@/lib/asset-recovery";
 
 const sentient = localFont({
   src: [
@@ -115,6 +116,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* A plain inline script, not next/script: it has to be listening before
+            the first image or code file can fail (lib/asset-recovery.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: ASSET_RECOVERY_SCRIPT }} />
         {/* Google Consent Mode v2 defaults — every non-essential signal is
             "denied" until the visitor chooses in the cookie bar
             (components/consent). Must run before any Google tag, hence

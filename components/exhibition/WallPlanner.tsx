@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { PLANNER_PAINTINGS, VENUES } from "@/lib/exhibition/content";
@@ -52,7 +53,7 @@ export default function WallPlanner() {
                   style={{ width: share(width), aspectRatio: width / PAINTING_HEIGHT }}
                 >
                   <span className="absolute -inset-x-[30%] -bottom-[35%] -top-[75%] bg-[radial-gradient(ellipse_50%_50%_at_50%_45%,rgba(255,253,245,0.95),transparent)]" />
-                  <span className="absolute inset-0 bg-cover bg-center shadow-[0_10px_16px_-5px_rgba(23,22,26,0.6)]" style={{ backgroundImage: `url(${image})` }} />
+                  <Image src={image} alt="" fill sizes="(max-width: 767px) 120px, 260px" className="object-cover shadow-[0_10px_16px_-5px_rgba(23,22,26,0.6)]" />
                 </motion.div>
               ))}
             </AnimatePresence>
