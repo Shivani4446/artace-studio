@@ -14,9 +14,9 @@ export const SPEND_TO_UNLOCK = MIN_REDEMPTION_POINTS * RUPEES_PER_POINT;
 export type PassbookPainting = { slug: string; name: string; image: string | null; price: number };
 
 export const PASSBOOK_SLUGS = [
+  "rajasthani-camel-canvas-painting",
   "blue-buddha-canvas-painting",
   "elephant-2-canvas-painitng",
-  "rajasthani-camel-canvas-painting",
   "fish-madhubani-painting-traditional-indian-folk-art-artace-studio",
 ];
 

@@ -17,12 +17,12 @@ export default function CheckoutExample() {
   const total = OFFERS.reduce((sum, { id, amount }) => (on.includes(id) ? sum - amount : sum), PRICE);
 
   return (
-    <div className="rounded-[14px] border-2 border-[#2a1508] bg-white p-5 tabular-nums sm:p-8">
+    <div className="rounded-[14px] border-2 border-[#2a0a12] bg-white p-5 tabular-nums sm:p-8">
       <div className="flex items-baseline justify-between gap-4 pb-4 text-[17px]">
         <span>Example painting</span>
         <span>{rupees(PRICE)}</span>
       </div>
-      <fieldset className="border-y border-dashed border-[#2a1508]/40 py-2">
+      <fieldset className="border-y border-dashed border-[#2a0a12]/40 py-2">
         <legend className="sr-only">Offers to add to the order</legend>
         {OFFERS.map(({ id, label, amount }) => {
           const checked = on.includes(id);
@@ -32,10 +32,10 @@ export default function CheckoutExample() {
                 type="checkbox"
                 checked={checked}
                 onChange={() => setOn(checked ? on.filter((item) => item !== id) : [...on, id])}
-                className="h-[22px] w-[22px] shrink-0 accent-[#7b1e2b]"
+                className="h-[22px] w-[22px] shrink-0 accent-[#6d1526]"
               />
               <span className="flex-1">{label}</span>
-              <span className={checked ? "font-semibold text-[#7b1e2b]" : "text-[#6b4a3a]"}>{checked ? `-${rupees(amount)}` : "Not added"}</span>
+              <span className={checked ? "font-semibold text-[#6d1526]" : "text-[#6b4a3a]"}>{checked ? `-${rupees(amount)}` : "Not added"}</span>
             </label>
           );
         })}

@@ -6,8 +6,8 @@ import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { MIN_REDEMPTION_POINTS, POINT_VALUE_INR } from "@/lib/rewards/constants";
 import { rupees } from "@/lib/rewards/content";
 
-const primary = "app-press inline-flex min-h-[54px] items-center justify-center rounded-[12px] bg-[#7b1e2b] px-7 text-[16px] font-semibold text-white transition-colors hover:bg-[#611520] max-sm:w-full";
-const secondary = "app-press inline-flex min-h-[54px] items-center justify-center rounded-[12px] border-2 border-[#2a1508] px-6 text-[16px] font-semibold transition-colors hover:bg-[#2a1508] hover:text-white max-sm:w-full";
+const primary = "app-press inline-flex min-h-[54px] items-center justify-center rounded-[12px] bg-[#ffb238] px-7 text-[16px] font-semibold text-[#2a0a12] transition-colors hover:bg-[#ffc56a] max-sm:w-full";
+const secondary = "app-press inline-flex min-h-[54px] items-center justify-center rounded-[12px] border border-white/50 px-6 text-[16px] font-semibold transition-colors hover:border-white hover:bg-white/10 max-sm:w-full";
 
 /** Hero actions. Members see their real balance first. */
 export default function RewardsAccount() {
@@ -34,7 +34,7 @@ export default function RewardsAccount() {
   return (
     <div className="mt-8">
       {signedIn && balance !== null && (
-        <div role="status" className="mb-6 border-l-4 border-[#7b1e2b] pl-4">
+        <div role="status" className="mb-6 border-l-4 border-[#ffb238] pl-4">
           <div className="font-display text-[28px] leading-tight md:text-[34px]">You have {balance.toLocaleString("en-IN")} points</div>
           <div className="mt-1 text-[16px]">
             {balance >= MIN_REDEMPTION_POINTS
