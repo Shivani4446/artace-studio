@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MessageCircle } from "lucide-react";
 import ChipGroup from "@/components/rooms/ChipGroup";
 import RoomProductCard from "@/components/rooms/RoomProductCard";
 import {
@@ -16,6 +15,7 @@ import {
   type ThemeId,
 } from "@/components/rooms/filters";
 import type { RoomProductCard as RoomProduct } from "@/lib/rooms";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 type SortId = "picks" | "low" | "high";
 
@@ -73,7 +73,7 @@ export default function RoomCollection({ roomName, products }: { roomName: strin
       rel="noopener noreferrer"
       className="group flex h-full min-h-[260px] flex-col justify-between rounded-[14px] bg-[#22382f] p-5 text-white transition-colors hover:bg-[#1a2c25] md:p-7"
     >
-      <MessageCircle className="h-7 w-7" strokeWidth={1.5} aria-hidden="true" />
+      <WhatsAppIcon className="h-9 w-9" />
       <span>
         <span className="block font-display text-[21px] leading-[1.2] md:text-[27px]">
           Not sure? Send us a photo of your wall

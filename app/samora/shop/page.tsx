@@ -9,6 +9,7 @@ import { fetchWithRetry } from "@/lib/http/fetch-with-retry";
 import { buildSiteUrl } from "@/lib/site";
 import { SAMORA_TAG_SLUG } from "@/lib/samora/products";
 import { parsePrice } from "@/lib/currency/parse-price";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 export const runtime = "edge";
 export const revalidate = 60;
@@ -275,6 +276,7 @@ const SamoraShopPage = async () => {
             rel="noopener noreferrer"
             className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#c1683d] px-7 py-3.5 text-[14.5px] font-medium text-white transition-colors hover:bg-[#a8552f]"
           >
+            <WhatsAppIcon className="mr-1 h-5 w-5" />
             Get Early Access
           </Link>
         </div>

@@ -19,6 +19,7 @@ import {
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 type NavLink = { label: string; href: string };
 type MenuGroup = { title: string; links: NavLink[] };
@@ -219,8 +220,8 @@ const SamoraNavbar = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#c1683d] px-5 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#a8552f]"
           >
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
             Get in Touch
-            <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
           </Link>
           <button
             type="button"
@@ -484,8 +485,8 @@ const SamoraNavbar = () => {
               rel="noopener noreferrer"
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#c1683d] px-5 py-3 text-[14px] font-medium text-white"
             >
+              <WhatsAppIcon className="h-[18px] w-[18px]" />
               Get in Touch
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
             </Link>
           </div>
         </div>

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Copy, Download, MessageCircle } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import { whatsappHref } from "@/components/rooms/filters";
 import { formatInr, getDesign, type GiftDesignId } from "@/lib/gift-cards/designs";
 import GiftCardFace from "./GiftCardFace";
 import { trackGiftCard } from "./GiftCardProvider";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 export type ReadyCard = {
   code: string;
@@ -107,7 +108,7 @@ export default function GiftCardReady({ card }: { card: ReadyCard }) {
           rel="noopener noreferrer"
           className={`mt-5 ${actionClass}`}
         >
-          <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+          <WhatsAppIcon className="h-5 w-5" />
           Message us on WhatsApp
         </a>
       </div>
@@ -172,7 +173,7 @@ export default function GiftCardReady({ card }: { card: ReadyCard }) {
             onClick={() => trackGiftCard("shared")}
             className="app-press inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-[12px] bg-[#1a1a1a] px-5 text-[16px] font-medium text-white transition-colors hover:bg-black"
           >
-            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="h-5 w-5" />
             Send on WhatsApp
           </a>
           <div className="grid gap-3 sm:grid-cols-2">

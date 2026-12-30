@@ -18,6 +18,7 @@ import { useNow } from "./OccasionDeadlines";
 import PhotoPicker from "./PhotoPicker";
 import PortraitPreview from "./PortraitPreview";
 import { MAX_PHOTOS, trackPortrait, usePortraitOrder } from "./PortraitOrderProvider";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 type Stage = "idle" | "submitting" | "paying" | "verifying" | "confirmed";
 type Step = 1 | 2 | 3;
@@ -719,6 +720,7 @@ const CustomPortraitForm = () => {
                           <>
                             That&apos;s sooner than our usual two weeks.{" "}
                             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-[#1f1f1f] underline underline-offset-2">
+                              <WhatsAppIcon className="mr-1 inline-block h-4 w-4 align-[-3px]" />
                               Ask us on WhatsApp
                             </a>{" "}
                             before you pay.

@@ -4,7 +4,7 @@ import { useCallback, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, ImagePlus, Loader2, MessageCircle, RotateCw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ImagePlus, Loader2, RotateCw, X } from "lucide-react";
 import { whatsappHref } from "@/components/rooms/filters";
 import {
   BRIEF_ROOMS,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/custom-order/content";
 import BriefPreview from "./BriefPreview";
 import { MAX_REFERENCES, REFERENCE_ACCEPT, isValidSize, trackBrief, useBrief } from "./BriefProvider";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 type Step = 1 | 2 | 3;
 const STEPS: Array<{ step: Step; label: string }> = [
@@ -174,7 +175,7 @@ export default function CustomOrderForm() {
             rel="noopener noreferrer"
             className="app-press inline-flex min-h-[52px] items-center gap-2.5 rounded-[12px] bg-white px-6 text-[16px] font-semibold text-[#17324d]"
           >
-            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="h-5 w-5" />
             Continue on WhatsApp
           </a>
           <Link href="/shop" className="inline-flex min-h-[52px] items-center px-2 text-[16px] font-medium underline underline-offset-4">
@@ -556,7 +557,7 @@ export default function CustomOrderForm() {
             onClick={() => trackBrief("whatsapp", { place: "form", step })}
             className="mt-2 inline-flex min-h-[46px] items-center gap-2 text-[15px] font-medium underline underline-offset-4"
           >
-            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+            <WhatsAppIcon className="h-5 w-5" />
             Send this on WhatsApp instead
           </a>
           <div className="mt-1 text-[14px] leading-relaxed text-[#595959]">

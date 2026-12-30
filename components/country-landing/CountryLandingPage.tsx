@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Home,
-  MessageCircle,
   Package,
   Paintbrush,
   Star,
@@ -27,6 +26,7 @@ import { getCountryProducts, type CountryProduct } from "@/lib/country-landing/p
 import { getExchangeRates } from "@/lib/currency/rates";
 import { formatConvertedPrice } from "@/lib/currency/convert";
 import { buildSiteUrl, toAbsoluteImageUrl } from "@/lib/site";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const WHATSAPP_NUMBER = "919657609102";
 
@@ -544,7 +544,7 @@ export default async function CountryLandingPage({ code }: { code: CountryCode }
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2.5 rounded-full border border-[#f3ece0]/30 px-8 py-4 text-[16px] font-medium transition-colors hover:bg-[#f3ece0]/10"
             >
-              <MessageCircle className="h-5 w-5" />
+              <WhatsAppIcon className="h-5 w-5" />
               Send us a photo of your wall
             </a>
           </Reveal>

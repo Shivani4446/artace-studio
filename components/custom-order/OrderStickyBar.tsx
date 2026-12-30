@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle } from "lucide-react";
 import { whatsappHref } from "@/components/rooms/filters";
 import { scrollToBrief, trackBrief } from "./BriefProvider";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 /** Phone-only bar, hidden while the hero or form is on screen. Same hook as PortraitStickyBar. */
 export default function OrderStickyBar() {
@@ -40,7 +40,7 @@ export default function OrderStickyBar() {
           onClick={() => trackBrief("whatsapp", { place: "bar" })}
           className="app-press flex h-12 w-12 items-center justify-center rounded-[14px] border border-black/20"
         >
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <WhatsAppIcon className="h-6 w-6" />
         </a>
       </div>
     </div>

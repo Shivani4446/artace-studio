@@ -9,6 +9,7 @@ import { whatsappHref } from "@/components/rooms/filters";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import type { FurnitureType } from "@/lib/rooms-content";
 import type { RoomProductCard } from "@/lib/rooms";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 export type PreviewFurniture = { type: FurnitureType; label: string; widthIn: number };
 
@@ -280,8 +281,9 @@ export default function WallPreview({ title, intro, products, furniture }: Props
                         href={whatsappHref(message)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="app-press inline-flex min-h-12 items-center rounded-[12px] bg-[#1f1f1f] px-6 text-[16px] font-medium text-white"
+                        className="app-press inline-flex min-h-12 items-center gap-2.5 rounded-[12px] bg-[#1f1f1f] px-6 text-[16px] font-medium text-white"
                       >
+                        <WhatsAppIcon className="h-5 w-5" />
                         Get a price on WhatsApp
                       </a>
                       <Link

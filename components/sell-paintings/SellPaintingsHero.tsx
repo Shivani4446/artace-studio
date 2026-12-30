@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { ARTIST_DASHBOARD_LINKS, withDashboardUtm } from "@/lib/artists/dashboard";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const WHP_LINK =
   "https://wa.me/919657609102?text=Hi%20Artace%20Studio%2C%20I%20am%20an%20artist%20and%20want%20to%20sell%20my%20paintings";
@@ -365,6 +366,7 @@ const SellPaintingsHero = () => {
               rel="noopener"
               className="font-medium text-[#1f1f1f] underline underline-offset-4 hover:text-[#a4532f]"
             >
+              <WhatsAppIcon className="mr-1.5 inline-block h-[18px] w-[18px] align-[-4px]" />
               Talk to a curator on WhatsApp
             </a>
           </motion.p>

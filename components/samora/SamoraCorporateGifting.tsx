@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import SamoraProductCard, { type SamoraProduct } from "@/components/samora/SamoraProductCard";
 import SamoraCorporateLeadForm from "@/components/samora/SamoraCorporateLeadForm";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const WHATSAPP_HREF =
   "https://wa.me/919657609102?text=" +
@@ -163,6 +164,7 @@ const SamoraCorporateGifting = ({ products }: { products: SamoraProduct[] }) => 
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/40 px-6 py-3 text-[14.5px] font-medium text-white transition-colors hover:border-white"
               >
+                <WhatsAppIcon className="mr-1 h-5 w-5" />
                 WhatsApp Us
               </Link>
             </motion.div>

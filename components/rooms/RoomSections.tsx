@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, RotateCcw, Truck, Wallet } from "lucide-react";
 import { whatsappHref } from "@/components/rooms/filters";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const PROMISES = [
   { icon: Truck, title: "Free shipping", text: "On every order across India" },
@@ -104,8 +105,9 @@ export function CustomCta({ title, text, whatsappText }: { title: string; text: 
             href={whatsappHref(whatsappText)}
             target="_blank"
             rel="noopener noreferrer"
-            className="app-press inline-flex min-h-[54px] items-center justify-center rounded-[12px] border border-white/60 px-7 text-[16px] font-semibold transition-colors hover:bg-white/10"
+            className="app-press inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-[12px] border border-white/60 px-7 text-[16px] font-semibold transition-colors hover:bg-white/10"
           >
+            <WhatsAppIcon className="h-5 w-5" />
             Chat on WhatsApp
           </a>
         </div>

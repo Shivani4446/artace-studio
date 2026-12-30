@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import SamoraNewsletterSignup from "@/components/samora/SamoraNewsletterSignup";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const SUPPORT_LINKS = [
   { label: "Track My Order", href: "/samora/track-order" },
@@ -112,7 +113,7 @@ const SamoraFooter = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-[14.5px] text-[#3f382f] hover:text-[#c1683d]"
                 >
-                  <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                  <WhatsAppIcon className="h-4 w-4" />
                   WhatsApp Us
                 </a>
               </li>

@@ -24,6 +24,7 @@ import { getExchangeRates } from "@/lib/currency/rates";
 import { formatConvertedPrice } from "@/lib/currency/convert";
 import { CURRENCY_COOKIE_NAME, parseCurrencyCode } from "@/lib/currency/cookie";
 import type { CurrencyCode, ExchangeRates } from "@/lib/currency/types";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 type CollectionProductCard = {
   id: number;
@@ -1529,6 +1530,7 @@ const CollectionLandingPage = async ({
               rel="noopener noreferrer"
               className="mt-7 inline-flex w-full items-center justify-center gap-[14px] rounded-[6px] bg-white px-6 py-4 text-[16px] leading-none text-[#292929] transition-transform hover:-translate-y-0.5 sm:w-auto md:mt-10 md:text-[18px]"
             >
+              {collectionCopy.advisoryHref?.includes("wa.me") && <WhatsAppIcon className="h-5 w-5" />}
               {collectionCopy.advisoryCta}
               <ArrowUpRight className="h-5 w-5" />
             </Link>

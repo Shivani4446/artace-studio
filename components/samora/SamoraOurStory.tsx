@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Hand, Leaf, PackageCheck } from "lucide-react";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const WHATSAPP_HREF =
   "https://wa.me/919657609102?text=" +
@@ -149,6 +150,7 @@ const SamoraOurStory = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/40 px-6 py-3 text-[14.5px] font-medium text-white transition-colors hover:border-white"
             >
+              <WhatsAppIcon className="mr-1 h-5 w-5" />
               Say Hello
             </Link>
           </div>

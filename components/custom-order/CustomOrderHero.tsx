@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowDown, Check, MessageCircle } from "lucide-react";
+import { ArrowDown, Check } from "lucide-react";
 import { whatsappHref } from "@/components/rooms/filters";
 import { scrollToBrief, trackBrief } from "./BriefProvider";
 import StageCanvas from "./StageCanvas";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 export default function CustomOrderHero() {
   return (
@@ -33,7 +34,7 @@ export default function CustomOrderHero() {
               onClick={() => trackBrief("whatsapp", { place: "hero" })}
               className="app-press inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-[12px] border border-white/35 px-6 text-[16px] font-medium transition-colors hover:border-white hover:bg-white/10 max-sm:w-full"
             >
-              <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5" />
               Talk on WhatsApp
             </a>
           </div>

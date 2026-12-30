@@ -75,7 +75,7 @@ test.describe("Custom Portraits deposit", () => {
     await expect(page.getByText("ARTACE15 applied, 15% off")).toBeVisible();
     // Single portrait at 12" x 12": 4,500 less 15% is 3,825, and 10% of that is 383.
     await expect(page.locator("#estimator").getByText("₹3,825")).toBeVisible();
-    await expect(page.locator("#estimator").getByText("₹383")).toBeVisible();
+    await expect(page.locator("#estimator").getByText("₹383", { exact: true })).toBeVisible();
   });
 
   test("size guide fills the estimator, and large sizes cost less than straight area pricing", async ({ page }) => {
