@@ -8,6 +8,13 @@ export const commissionOn = (price: number) => Math.round(price * COMMISSION);
 
 export const HERO_SLUG = "rajasthani-camel-canvas-painting";
 
+/** The three paintings that hang in the hero, all square so they fit the frame. */
+export const HERO_SALES = [
+  { slug: HERO_SLUG, name: "Rajasthani Camel", image: "/team/camel.webp", question: "Your living room! Where's that painting from?", thanks: "Just ordered it!", price: 9800 },
+  { slug: "radha-krishna-canvas-painting-bansuri", name: "Krishna Playing Bansuri with Radha", image: "/exhibitions/radha-krishna.webp", question: "Mummy loves this one. Where did you get it?", thanks: "Bought it for her!", price: 7499 },
+  { slug: "ganesha-canvas-painting-playing-mrudanga", name: "Ganesha Playing Mrudanga", image: "/exhibitions/ganesha-mrudanga.webp", question: "We need this for our new flat. Link please?", thanks: "Done, ordered!", price: 15000 },
+];
+
 /** Real products from cheapest to dearest. `price` is used only if the shop can't be reached. */
 export const LADDER = [
   { slug: "retro-floral-mdf-tea-coasters-handmade-painted-drink-coasters", name: "Retro Floral coaster", image: "/affiliates/coaster.webp", ratio: 1, price: 599 },

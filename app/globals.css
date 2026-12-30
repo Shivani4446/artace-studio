@@ -1731,3 +1731,54 @@ html[data-header-hidden] .app-below-header {
     animation: none;
   }
 }
+
+/* Affiliates hero: one room scene that always fits the screen under the header. */
+.affiliates-room {
+  width: 150%;
+  margin: 20px 0 0 -25%;
+  aspect-ratio: 3 / 2;
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 62%, transparent 92%);
+  mask-image: linear-gradient(transparent, #000 9%, #000 62%, transparent 92%);
+}
+.affiliates-thread {
+  width: min(100% - 32px, 440px);
+  height: 338px;
+  margin: -34vw auto 0;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .affiliates-room { width: 116%; margin-left: -8%; }
+  .affiliates-thread { margin-top: -30vw; }
+}
+@media (min-width: 1024px) {
+  .affiliates-hero {
+    --hero-h: clamp(480px, calc(100svh - 139px), 760px);
+    --room-w: max(82vw, calc(var(--hero-h) * 1.5));
+    height: var(--hero-h);
+  }
+  .affiliates-room {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--room-w);
+    margin: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / 0.45) 26%, #000 36%);
+    mask-image: linear-gradient(to right, transparent 14%, rgb(0 0 0 / 0.45) 26%, #000 36%);
+  }
+  /* Starts just past the frame's right edge (65.5% of the room). */
+  .affiliates-thread {
+    position: absolute;
+    top: clamp(20px, 5svh, 56px);
+    left: calc(100vw - var(--room-w) * 0.325);
+    width: min(calc(var(--room-w) * 0.325 - 28px), 390px);
+    height: auto;
+    margin: 0;
+  }
+}
+@keyframes affiliates-dot {
+  0%, 60%, 100% { transform: none; opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.affiliates-dot { animation: affiliates-dot 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .affiliates-dot { animation: none; }
+}

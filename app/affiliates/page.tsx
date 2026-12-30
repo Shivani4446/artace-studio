@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import EarningsLadder from "@/components/affiliates/EarningsLadder";
-import HeroChat from "@/components/affiliates/HeroChat";
+import HeroScene from "@/components/affiliates/HeroScene";
 import ShareWords from "@/components/affiliates/ShareWords";
 import SixtyDays from "@/components/affiliates/SixtyDays";
-import { FAQS, HERO_SLUG, LADDER } from "@/lib/affiliates/content";
+import { FAQS, HERO_SALES, HERO_SLUG, LADDER } from "@/lib/affiliates/content";
 import { fetchProductsBySlugs } from "@/lib/rooms";
 import { generateFaqSchema } from "@/lib/schema/faq";
 import { buildSiteUrl } from "@/lib/site";
@@ -57,37 +56,25 @@ const pad = "px-4 py-16 sm:px-6 md:px-12 md:py-28";
 const cta = "app-press inline-flex min-h-[56px] items-center justify-center px-7 text-[16px] font-semibold transition-colors";
 
 export default async function AffiliatesPage() {
-  const products = await fetchProductsBySlugs(LADDER.map(({ slug }) => slug)).catch(() => []);
+  const products = await fetchProductsBySlugs([...LADDER, ...HERO_SALES].map(({ slug }) => slug)).catch(() => []);
   const ladder = LADDER.map((item) => {
     const product = products.find(({ slug }) => slug === item.slug);
     return { ...item, price: product?.price ?? item.price, from: product?.hasOptions ?? false };
   });
-  const heroPrice = ladder.find(({ slug }) => slug === HERO_SLUG)!.price;
+  const heroSales = HERO_SALES.map((sale) => ({ ...sale, price: products.find(({ slug }) => slug === sale.slug)?.price ?? sale.price }));
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <main className="bg-white text-[#10292c]">
-        <section className="overflow-hidden bg-[#0c4a51] text-white">
-          <div className="grid lg:min-h-[680px] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)]">
-            <div className="flex flex-col justify-center px-4 pb-10 pt-10 sm:px-6 md:px-12 md:pt-16 lg:py-16 lg:pr-10 xl:pl-[max(48px,calc((100vw-1280px)/2))]">
-              <h1 className="text-balance font-display text-[40px] leading-[1.04] md:text-[62px] lg:text-[48px] xl:text-[62px]">Get paid when they ask where your painting is from</h1>
-              <p className="mt-6 max-w-[500px] text-[18px] leading-[1.6] text-white/90 md:text-[19px]">Join the Artace Studio affiliate programme. Answer with your link, and when they buy, 10% of what they pay is yours.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href={APPLY} className={`${cta} bg-[#ff8a1f] text-[#10292c] hover:bg-[#ffa652]`}>Apply for free</Link>
-                <a href="#earnings" className={`${cta} border border-white/60 hover:bg-white/10`}>See what you&apos;d earn</a>
-              </div>
-            </div>
-            <div className="relative lg:min-h-full">
-              <div className="relative h-[270px] sm:h-[420px] lg:absolute lg:inset-0 lg:h-auto">
-                <Image src="/affiliates/room.webp" alt="Rajasthani Camel, a bright painting of a decorated camel, above a sofa in a sunny living room" fill priority sizes="(max-width: 1023px) 100vw, 56vw" className="object-cover object-[52%_20%] lg:object-[0%_0%]" />
-              </div>
-              <div className="relative mx-4 -mt-10 mb-10 sm:mx-auto sm:max-w-[440px] lg:absolute lg:bottom-10 lg:left-6 lg:m-0 lg:w-[380px] xl:-left-14">
-                <HeroChat price={heroPrice} />
-              </div>
-            </div>
+        <HeroScene sales={heroSales}>
+          <h1 className="text-balance font-display text-[38px] leading-[1.04] md:text-[56px] lg:text-[clamp(38px,min(4.1vw,8.4svh),64px)]">Get paid when they ask where your painting is from</h1>
+          <p className="mt-4 max-w-[430px] text-[17px] leading-[1.55] text-white/90 md:text-[19px] lg:mt-[clamp(14px,2.6svh,24px)]">Join the Artace Studio affiliate programme. Answer with your link, and when they buy, 10% of what they pay is yours.</p>
+          <div className="mt-6 flex flex-wrap gap-3 lg:mt-[clamp(18px,3.4svh,34px)]">
+            <Link href={APPLY} className={`${cta} bg-[#ff8a1f] text-[#10292c] hover:bg-[#ffa652] max-sm:flex-1`}>Apply for free</Link>
+            <a href="#earnings" className={`${cta} border border-white/60 hover:bg-white/10 max-sm:flex-1 max-sm:px-3`}>See earnings</a>
           </div>
-        </section>
+        </HeroScene>
 
         <section id="earnings" className={`scroll-mt-[95px] overflow-hidden md:scroll-mt-[139px] ${pad}`}>
           <div className="mx-auto max-w-[1280px]">

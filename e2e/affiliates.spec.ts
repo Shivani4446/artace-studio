@@ -1,17 +1,37 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
+  // The offer popup would open part-way through and cover the page.
+  await page.addInitScript(() => sessionStorage.setItem("hasSeenArtaceOfferModal", "true"));
   await page.goto("/affiliates");
   await page.waitForLoadState("networkidle").catch(() => {});
 });
 
-test("the chat plays by itself, and the other answer earns nothing", async ({ page }) => {
+test("the hero story plays through three friends, and can be paused and replayed", async ({ page }) => {
+  test.setTimeout(60_000); // the story itself runs for about 24 seconds
   const chat = page.getByTestId("hero-chat");
   await expect(chat.getByText("Just ordered it!")).toBeVisible({ timeout: 10_000 });
-  await chat.getByRole("button", { name: "I forget" }).click();
-  await expect(chat.getByText("₹0")).toBeVisible();
-  await expect(chat.getByText("Just ordered it!")).toHaveCount(0);
+  await chat.getByRole("button", { name: "Pause" }).click();
+  await expect(chat.getByText("earned from 1 friend")).toBeVisible();
+  await page.waitForTimeout(4500);
+  await expect(chat.getByText("Just ordered it!")).toBeVisible();
+  await chat.getByRole("button", { name: "Play" }).click();
+  await expect(chat.getByText("earned from 3 friends")).toBeVisible({ timeout: 22_000 });
+  await chat.getByRole("button", { name: "Play again" }).click();
+  await expect(chat.getByText("earned so far")).toBeVisible();
 });
+
+for (const height of [650, 730, 950]) {
+  test(`the hero fits a ${height}px tall laptop screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height });
+    const hero = page.locator("main section").first();
+    const button = page.getByRole("link", { name: "Apply for free" }).first();
+    for (const part of [hero, button]) {
+      const box = (await part.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+    }
+  });
+}
 
 test("earnings are 10% of the price times the buyers", async ({ page }) => {
   const section = page.locator("#earnings");
