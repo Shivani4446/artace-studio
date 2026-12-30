@@ -1,295 +1,202 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Star } from "lucide-react";
-import WhyArtaceStudio from "@/components/shared/WhyArtaceStudio";
-import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
+import { ArrowUpRight, Plus } from "lucide-react";
+import ReturnChecker from "@/components/reviews/ReturnChecker";
+import ReviewWall from "@/components/reviews/ReviewWall";
+import { FAQS, GANESHA, GOOGLE_READ_URL, GOOGLE_WRITE_URL, REVIEWS, SHANKAR_MAHARAJ, TRUSTPILOT_URL } from "@/lib/reviews/content";
+import { fetchProductsBySlugs } from "@/lib/rooms";
 import { buildSiteUrl } from "@/lib/site";
-import { decodeHtmlEntities } from "@/utils/text";
 
 export const revalidate = 300;
 
-const DEFAULT_WOOCOMMERCE_SITE_URL = "https://api.artacestudio.com/";
-const GOOGLE_REVIEW_URL = "https://g.page/r/CREUQjoV-JtBEBM/review";
-
-// Purchase-format categories, not browsing themes — never shown in the
-// "top categories" strip regardless of product count.
-const EXCLUDED_CATEGORY_SLUGS = new Set([
-  "all-products",
-  "photography",
-  "prints",
-  "tote-bags",
-  "tea-coaster",
-]);
-
-type WooStoreCategory = {
-  id: number;
-  name: string;
-  slug: string;
-  count: number;
-};
-
-const getApiBaseUrl = () => {
-  const apiBaseUrl =
-    process.env.NEXT_PUBLIC_WOOCOMMERCE_SITE_URL || DEFAULT_WOOCOMMERCE_SITE_URL;
-  return apiBaseUrl.replace(/\/+$/, "");
-};
-
-const fetchTopCategories = async (): Promise<WooStoreCategory[]> => {
-  try {
-    const apiBaseUrl = getApiBaseUrl();
-    const response = await fetch(
-      `${apiBaseUrl}/wp-json/wc/store/v1/products/categories?hide_empty=true&per_page=100`,
-      { next: { revalidate } }
-    );
-    if (!response.ok) return [];
-    const payload = (await response.json()) as WooStoreCategory[];
-    if (!Array.isArray(payload)) return [];
-
-    return payload
-      .filter((category) => !EXCLUDED_CATEGORY_SLUGS.has(category.slug))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
-  } catch {
-    return [];
-  }
-};
+const TITLE = "Artace Studio Reviews | What Customers Say About Our Paintings";
+const DESCRIPTION =
+  "Read Artace Studio reviews in customers' own words: painting quality, packaging, custom orders and price. Check if your order can be returned, too.";
+const URL = buildSiteUrl("/reviews");
+const OG_IMAGE = buildSiteUrl("/reviews/og.webp");
 
 export const metadata: Metadata = {
-  title: "Reviews & Trust | Artace Studio",
-  description:
-    "See why 20,000+ collectors trust Artace Studio — real Trustpilot and Google reviews, our satisfaction guarantee, and answers to common questions.",
-  alternates: {
-    canonical: buildSiteUrl("/reviews"),
-  },
-  openGraph: {
-    title: "Reviews & Trust | Artace Studio",
-    description: "20,000+ collectors trust Artace Studio for handmade art.",
-    url: buildSiteUrl("/reviews"),
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Reviews & Trust | Artace Studio",
-    description: "20,000+ collectors trust Artace Studio for handmade art.",
-  },
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: URL },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Artace Studio reviews, word for word" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
 };
 
-const FAQ_ITEMS: FAQItem[] = [
-  {
-    question: "Why should I buy from Artace Studio?",
-    answer:
-      "Every piece is handmade by our artists, backed by an authenticity guarantee, a 15-day satisfaction window, and personal support from start to finish — we curate exceptional, authentic art so you can buy with confidence.",
-  },
-  {
-    question: "How can I be sure the artwork is authentic?",
-    answer:
-      "Every original painting ships with an Authenticity Certificate confirming it's handmade by the named artist — not a mass-produced reproduction.",
-  },
-  {
-    question: "What is the difference between original art and prints?",
-    answer:
-      "An original is a one-of-a-kind handmade painting. A print is a fine-art reproduction of that same painting, priced at 25% of the original's price for that size, with optional framing for an extra ₹350.",
-  },
-  {
-    question: "How long will it take to ship my order?",
-    answer:
-      "Delivery times are estimated based on our past shipments and may vary depending on the courier partner, customs procedures for international orders, or other factors beyond our control.",
-  },
-  {
-    question: "Do you offer expedited shipping?",
-    answer:
-      "Not currently — all orders ship via our standard delivery timeline.",
-  },
-  {
-    question: "Where are artworks shipped from?",
-    answer: "All orders ship from our studio and warehouse in India.",
-  },
-  {
-    question: "Do you ship internationally?",
-    answer:
-      "Yes. For orders shipped outside India, any applicable import duties or taxes are paid directly to the courier partner on delivery and are not included in our prices.",
-  },
-  {
-    question: "Can I request more images or details about a piece?",
-    answer:
-      "Absolutely — reach out via Contact Us and we'll share additional photos or details before you order.",
-  },
-  {
-    question: "Do you provide framing services?",
-    answer:
-      "Yes. Every original comes with a choice of frame styles at no extra cost. Prints can also be framed for a flat ₹350.",
-  },
-  {
-    question: "What is your return or exchange policy?",
-    answer:
-      "You may return your painting within 15 days of delivery. Returns are accepted for default-size, unframed paintings delivered within India, in their original packaging and condition.",
-  },
-  {
-    question: "What if the artwork arrives damaged?",
-    answer:
-      "Contact our customer support within 24 hours of delivery and we'll make it right as quickly as possible.",
-  },
-  {
-    question: "What if the artwork looks different in person than online?",
-    answer:
-      "We do our best to photograph every piece accurately, but screens can render color slightly differently. If something feels off once it arrives, our standard return policy has you covered.",
-  },
-  {
-    question: "Do you offer art advisory services?",
-    answer:
-      "Yes — our complimentary art advisory service pairs you with a curator who can help you find a piece that fits your space and style, at no cost.",
-  },
-  {
-    question: "Do you have a trade program?",
-    answer:
-      "Yes — we offer exclusive trade discounts for bulk and corporate orders. Visit our Corporate Bulk Orders page to get started.",
-  },
-  {
-    question: "Do you work with galleries or corporate clients?",
-    answer:
-      "We regularly work with corporate clients on bulk and gifting orders. If you're a gallery interested in a partnership, we'd love to hear from you via Contact Us.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept credit/debit cards, UPI, net banking, and popular digital wallets.",
-  },
-  {
-    question: "Can I track my order?",
-    answer:
-      "Yes — once your order ships, you can track it from your account, and we'll share the courier's tracking link as well.",
-  },
-  {
-    question: "Will I be charged customs duties or taxes?",
-    answer:
-      "For international orders, any customs duties or taxes are charged separately by the courier on delivery and are not included in our prices.",
-  },
-  {
-    question: "Do you have a physical gallery location?",
-    answer:
-      "Yes — our studio is in Pune, Maharashtra, and you're welcome to visit. Call or WhatsApp +91 96576 09102 (9:00 AM to 9:00 PM) to plan your visit. All orders ship directly from our studio and warehouse in India.",
-  },
+// No Review or AggregateRating markup: Google doesn't allow a business to mark
+// up reviews of itself that it picked.
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": `${URL}#webpage`, url: URL, name: "Artace Studio reviews", description: DESCRIPTION, about: { "@id": `${buildSiteUrl("/")}#organization` } },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: buildSiteUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Reviews", item: URL },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+    },
+  ],
+};
+
+const h2 = "text-balance font-display text-[34px] leading-[1.08] md:text-[56px]";
+const pad = "px-4 py-16 sm:px-6 md:px-12 md:py-28";
+
+const PROFILES = [
+  { name: "Google", href: GOOGLE_READ_URL, logo: "/google-logo.png", width: 40, height: 40, size: "h-9 w-9" },
+  { name: "Trustpilot", href: TRUSTPILOT_URL, logo: "/trustpilot-logo.svg", width: 130, height: 32, size: "h-8 w-auto" },
 ];
 
-const ReviewsPage = async () => {
-  const topCategories = await fetchTopCategories();
+const PROMPTS = [
+  "Which painting did you buy, and where does it hang?",
+  "What did you notice first when you unpacked it?",
+  "What would you tell a friend who's thinking of ordering?",
+];
+
+const review = (id: string) => REVIEWS.find((item) => item.id === id)!;
+
+export default async function ReviewsPage() {
+  const products = new Map((await fetchProductsBySlugs([GANESHA.slug, SHANKAR_MAHARAJ.slug])).map((product) => [product.slug, product]));
+  const hung = [
+    { ...GANESHA, by: "Neelam Desai", quote: "The detail and strokes really are finest", tilt: "-rotate-2" },
+    { ...SHANKAR_MAHARAJ, by: "Ritesh Patil", quote: "Great work by the artist", tilt: "rotate-2" },
+  ].flatMap((item) => {
+    const image = products.get(item.slug)?.image;
+    return image && review(item.slug === GANESHA.slug ? "neelam" : "ritesh").text.includes(item.quote) ? [{ ...item, image }] : [];
+  });
 
   return (
-    <main className="bg-[#f4f2ee] text-[#1f1f1f]">
-      <section className="bg-[#1f1f1f] px-4 py-16 text-center text-white sm:px-6 md:px-12 md:py-24">
-        <div className="mx-auto max-w-[860px]">
-          <p className="font-inter text-[13px] uppercase tracking-[0.12em] text-white/60">
-            Reviews & Trust
-          </p>
-          <h1 className="mt-4 font-display text-[36px] leading-[1.1] md:text-[56px]">
-            Loved by Art Collectors Worldwide
-          </h1>
-          <p className="mt-5 text-[16px] leading-7 text-white/75 md:text-[19px] md:leading-8">
-            From the first painting to the thousandth, our collectors keep coming
-            back — here&apos;s what that trust looks like in numbers.
-          </p>
-        </div>
-      </section>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <main className="bg-white text-[#0d3b2e]">
+        <section id="reviews-hero" className="overflow-hidden bg-[#0d3b2e] px-4 pb-16 pt-12 text-white sm:px-6 md:px-12 md:pb-24 md:pt-20">
+          <div className="mx-auto grid max-w-[1280px] items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+            <div>
+              <h1 className="font-display text-[46px] leading-[1.06] md:text-[76px] xl:text-[88px]">
+                Artace Studio reviews, <span className="whitespace-nowrap text-[#ffb3cf]">word for word</span>
+              </h1>
+              <p className="mt-6 max-w-[480px] text-[18px] leading-[1.6] text-white/85 md:text-[20px]">
+                Buying a painting from a photo takes some trust. Here&apos;s what customers wrote about theirs.
+              </p>
+              <a href="#reviews" className="app-press mt-8 inline-flex min-h-[56px] items-center justify-center rounded-[12px] bg-[#ffb3cf] px-7 text-[16px] font-semibold text-[#0d3b2e] transition-colors hover:bg-[#ffc9dd] max-sm:w-full">Read the reviews</a>
+            </div>
+            <ul className="grid grid-cols-2 items-end gap-4 sm:gap-7">
+              {hung.map(({ slug, name, image, by, quote, tilt }, index) => (
+                <li key={slug} className="rooms-rise" style={{ animationDelay: `${150 + index * 150}ms` }}>
+                  <Link href={`/shop/${slug}`} className="group block">
+                    <Image src={image} alt={`${name} painting`} width={700} height={1000} priority sizes="(max-width: 1023px) 46vw, 310px" className="h-auto max-h-[520px] w-full rounded-[3px] object-cover shadow-[0_30px_50px_-20px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:-translate-y-1.5" />
+                    <span className={`relative z-10 -mt-7 block bg-[#ffb3cf] p-3.5 text-[#0d3b2e] shadow-[0_12px_24px_-10px_rgba(0,0,0,0.5)] sm:mx-3 sm:p-5 ${tilt}`}>
+                      <span className="block font-display text-[18px] leading-[1.25] sm:text-[23px]">&ldquo;{quote}&rdquo;</span>
+                      <span className="mt-2 block text-[14px]">{by}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
-      <section className="px-4 py-10 sm:px-6 md:px-12 md:py-14">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-4 md:grid-cols-5 md:gap-6">
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <p className="font-display text-[28px] text-[#1f1f1f] md:text-[34px]">20,000+</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Global Collectors</p>
+        <section id="reviews" className={`scroll-mt-[95px] md:scroll-mt-[139px] ${pad}`}>
+          <div className="mx-auto max-w-[1280px]">
+            <h2 className={`${h2} max-w-[760px]`}>What are you unsure about?</h2>
+            <p className="mt-5 max-w-[600px] text-[18px] leading-[1.65] text-[#3f564c]">Pick a question and we&apos;ll mark the lines that answer it.</p>
+            <div className="mt-10 md:mt-16"><ReviewWall /></div>
           </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <Image
-              src="/google-logo.png"
-              alt="Google"
-              width={28}
-              height={28}
-              className="mx-auto h-7 w-7"
-            />
-            <p className="mt-2 font-display text-[28px] text-[#1f1f1f] md:text-[34px]">5.0</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Google Reviews</p>
-          </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <Image
-              src="/trustpilot-logo.svg"
-              alt="Trustpilot"
-              width={90}
-              height={22}
-              className="mx-auto h-[18px] w-auto"
-            />
-            <p className="mt-2 font-display text-[28px] text-[#126849] md:text-[34px]">4.5</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Excellent Rating</p>
-          </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <p className="font-display text-[28px] text-[#1f1f1f] md:text-[34px]">15-Day</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Easy Returns</p>
-          </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <p className="font-display text-[28px] text-[#1f1f1f] md:text-[34px]">100%</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Secure Checkout</p>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <WhyArtaceStudio />
-
-      <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-        <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-6 rounded-[20px] border border-[#1f1f1f]/10 bg-white p-8 text-center shadow-[0_18px_40px_rgba(31,31,31,0.05)] md:flex-row md:justify-between md:text-left">
-          <div>
-            <h2 className="font-display text-[26px] leading-[1.15] text-[#1f1f1f] md:text-[32px]">
-              Have You Purchased From Us?
-            </h2>
-            <p className="mt-3 max-w-[520px] text-[15px] leading-7 text-[#595959] md:text-[16px]">
-              We&apos;d love to hear about your experience — a quick review helps
-              other collectors find us, and helps us keep improving.
-            </p>
+        <section className={`bg-[#e9f1ed] ${pad}`}>
+          <div className="mx-auto max-w-[1280px] lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
+            <div>
+              <h2 className={h2}>Now read the ones we didn&apos;t pick</h2>
+              <p className="mt-5 max-w-[500px] text-[18px] leading-[1.65] text-[#3f564c]">We chose the reviews above. On Google and Trustpilot, customers post for themselves.</p>
+            </div>
+            <ul className="mt-10 border-y border-[#0d3b2e]/25 lg:mt-0">
+              {PROFILES.map(({ name, href, logo, width, height, size }) => (
+                <li key={name} className="border-b border-[#0d3b2e]/25 last:border-0">
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="group flex min-h-[104px] items-center gap-5 md:min-h-[128px]">
+                    <span className="flex w-[104px] shrink-0 items-center sm:w-[140px]"><Image src={logo} alt="" width={width} height={height} unoptimized className={size} /></span>
+                    <span className="flex-1 text-[18px] font-semibold leading-snug md:text-[21px]">Read us on {name}</span>
+                    <ArrowUpRight className="h-6 w-6 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href={GOOGLE_REVIEW_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#1f1f1f] px-6 py-3 text-[16px] font-normal text-white transition-colors hover:bg-black"
-            >
-              <Star className="h-4 w-4 fill-white" />
-              Write a Review
-            </a>
-            <Link
-              href="/contact-us"
-              className="inline-flex items-center justify-center gap-2 rounded-[6px] border border-[#1f1f1f] px-6 py-3 text-[16px] font-normal text-[#1f1f1f] transition-colors hover:bg-[#1f1f1f] hover:text-white"
-            >
-              Contact Support
-            </Link>
+        </section>
+
+        <section id="returns" className={`scroll-mt-[95px] bg-[#0d3b2e] text-white md:scroll-mt-[139px] ${pad}`}>
+          <div className="mx-auto max-w-[1280px]">
+            <h2 className={`${h2} max-w-[820px]`}>And if you don&apos;t love it?</h2>
+            <p className="mt-5 max-w-[600px] text-[18px] leading-[1.65] text-white/85">It depends on what you order. Check yours before you pay.</p>
+            <div className="mt-10 md:mt-14"><ReturnChecker /></div>
+            <div className="mt-12 grid gap-6 md:mt-16 md:grid-cols-2 md:gap-12">
+              <h3 className="font-display text-[28px] leading-tight md:text-[36px]">If it arrives damaged, tell us within 24 hours</h3>
+              <div>
+                <p className="text-[17px] leading-[1.65] text-white/85">
+                  Email <a href="mailto:info@artacestudio.com" className="font-semibold text-white underline underline-offset-4">info@artacestudio.com</a> with your order number and clear photos of the painting and its packaging. We reply with next steps within one business day. Once we&apos;ve confirmed the problem, we arrange a repair, replacement or refund.
+                </p>
+                <Link href="/return-policy" className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-[#ffb3cf] underline underline-offset-4">Read the full return policy</Link>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <FAQSection
-        title="Frequently Asked Questions"
-        intro="Everything collectors usually want to know before their first (or next) order."
-        items={FAQ_ITEMS}
-      />
+        <section className={`bg-[#ffd3e2] ${pad}`}>
+          <div className="mx-auto grid max-w-[1280px] gap-10 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <h2 className={h2}>Got one of our paintings at home?</h2>
+              <p className="mt-5 max-w-[480px] text-[18px] leading-[1.65]">Tell the next person what it&apos;s really like, good or bad. A couple of lines is plenty.</p>
+              <a href={GOOGLE_WRITE_URL} target="_blank" rel="noopener noreferrer" className="app-press mt-8 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-[12px] bg-[#0d3b2e] px-7 text-[16px] font-semibold text-white transition-colors hover:bg-[#14533f] max-sm:w-full">
+                Write a Google review
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <p className="mt-4 text-[16px]">
+                Something wrong with your order? <Link href="/contact-us" className="inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4">Tell us and we&apos;ll help</Link>
+              </p>
+            </div>
+            <div>
+              <h3 className="text-[17px] font-semibold">Not sure what to write?</h3>
+              <ul className="mt-3 divide-y divide-[#0d3b2e]/25">
+                {PROMPTS.map((prompt) => (
+                  <li key={prompt} className="py-5 font-display text-[24px] leading-[1.3] md:text-[30px]">{prompt}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
-      {topCategories.length > 0 && (
-        <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-          <div className="mx-auto max-w-[1100px] text-center">
-            <h2 className="font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[38px]">
-              Shop Top Categories
-            </h2>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              {topCategories.map((category) => (
-                <Link
-                  key={category.id}
-                  href={`/collections/${category.slug}`}
-                  className="rounded-full border border-[#1f1f1f]/15 bg-white px-5 py-2.5 text-[14px] font-medium text-[#313131] transition-colors hover:border-[#1f1f1f] hover:bg-[#1f1f1f] hover:text-white md:text-[15px]"
-                >
-                  {decodeHtmlEntities(category.name)}
-                </Link>
+        <section className={pad}>
+          <div className="mx-auto max-w-[1280px] lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+            <h2 className={h2}>Questions about buying from us</h2>
+            <div className="mt-8 divide-y divide-[#0d3b2e]/20 border-y border-[#0d3b2e]/20 lg:mt-0">
+              {FAQS.map(({ question, answer }) => (
+                <details key={question} className="group">
+                  <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold leading-snug md:text-[19px] [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <Plus className="h-5 w-5 shrink-0 transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+                  </summary>
+                  <p className="max-w-[640px] pb-6 text-[17px] leading-[1.65] text-[#3f564c]">{answer}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
-      )}
-    </main>
-  );
-};
 
-export default ReviewsPage;
+        <section className="px-4 pb-16 sm:px-6 md:px-12 md:pb-28">
+          <div className="mx-auto flex max-w-[1280px] flex-col gap-7 border-t border-[#0d3b2e]/25 pt-12 md:pt-16 lg:flex-row lg:items-end lg:justify-between">
+            <h2 className={`${h2} max-w-[640px]`}>Find the painting you&apos;ll write about</h2>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+              <Link href="/shop" className="app-press inline-flex min-h-[56px] items-center justify-center rounded-[12px] bg-[#0d3b2e] px-7 text-[16px] font-semibold text-white transition-colors hover:bg-[#14533f]">See the paintings</Link>
+              <Link href="/custom-order" className="app-press inline-flex min-h-[56px] items-center justify-center rounded-[12px] border border-[#0d3b2e]/50 px-7 text-[16px] font-semibold transition-colors hover:border-[#0d3b2e]">Order a custom painting</Link>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}
