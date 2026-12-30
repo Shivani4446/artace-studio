@@ -1677,3 +1677,22 @@ html[data-header-hidden] .app-below-header {
     transition: none;
   }
 }
+
+/* /rewards: a new passbook line is written in from the left. */
+.rewards-entry {
+  animation: rewards-entry 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rewards-entry {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rewards-entry {
+    animation: none;
+  }
+}
