@@ -188,7 +188,7 @@ export default function DashboardOrders() {
               Explore Art
             </Link>
             <Link
-              href="/contact-us"
+              href="/contact-us?topic=order#message"
               className="inline-flex items-center rounded-[10px] border border-black/10 px-5 py-3 text-[15px] font-medium text-[#1f1f1f] transition-colors hover:bg-[#f5f0e8]"
             >
               Contact Support

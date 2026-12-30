@@ -148,19 +148,15 @@ export async function POST(request: Request) {
     );
   }
 
+  // The message is saved at this point, so a failed notification email is ours
+  // to fix. Reporting it as a failure would only make the visitor send it twice.
   try {
     const emailResult = await sendEmail(sanitized);
     if (emailResult.skipped) {
-      return NextResponse.json(
-        { error: "Message saved, but email is not configured." },
-        { status: 500 }
-      );
+      console.error("Contact message saved, but email is not configured.");
     }
-  } catch {
-    return NextResponse.json(
-      { error: "Message saved, but email delivery failed. Please check email settings." },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error("Contact message saved, but the notification email failed.", error);
   }
 
   return NextResponse.json({ ok: true });

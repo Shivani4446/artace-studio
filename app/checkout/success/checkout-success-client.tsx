@@ -242,7 +242,7 @@ function CheckoutSuccessPageClient() {
                   Return to Cart
                 </Link>
                 <Link
-                  href="/contact-us"
+                  href="/contact-us?topic=order#message"
                   className="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-black/10 px-6 py-3 text-sm font-medium text-[#1f1f1f] transition-colors hover:bg-[#f5f0e8]"
                 >
                   Contact Support

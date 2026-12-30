@@ -131,7 +131,7 @@ const CorporateBulkOrdersPage = () => {
               end-to-end experience.
             </p>
             <Link
-              href="/contact-us"
+              href="/contact-us?topic=business#message"
               className="mt-7 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-white px-6 py-3 text-[15px] font-medium text-[#1a1a1a] transition-colors hover:bg-[#f2f2f2] md:text-[16px]"
             >
               Request a Bulk Quote

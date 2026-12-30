@@ -646,7 +646,7 @@ export default function RentalsPage() {
               
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
                 <Link
-                  href="/contact-us"
+                  href="/contact-us?topic=business#message"
                   className="inline-flex items-center justify-center gap-3 rounded-md bg-white px-8 py-3.5 text-[16px] font-medium text-[#1a1a1a] transition-all hover:bg-[#f0f0f0]"
                 >
                   Request Rental Quote
