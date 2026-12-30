@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import CustomPortraitForm from "@/components/custom-portraits/CustomPortraitForm";
 import OccasionDeadlines from "@/components/custom-portraits/OccasionDeadlines";
 import PortraitFinalCta from "@/components/custom-portraits/PortraitFinalCta";
@@ -230,6 +231,8 @@ const CustomPortraitsPage = () => {
               </div>
             </div>
           </section>
+
+          <ShippingPartners />
 
           <FAQSection title="Custom Portraits FAQ" items={FAQ_ITEMS} />
 

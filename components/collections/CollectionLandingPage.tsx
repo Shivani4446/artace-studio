@@ -11,6 +11,7 @@ import {
   Quote,
   Star,
 } from "lucide-react";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import WishlistHeart from "@/components/wishlist/WishlistHeart";
 import CollectionEditorialLoop from "@/components/collections/CollectionEditorialLoop";
@@ -1410,6 +1411,8 @@ const CollectionLandingPage = async ({
           </div>
         </div>
       </section>
+
+      <ShippingPartners />
 
       <FAQSection
         id="collection-faqs"

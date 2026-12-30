@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import ArtFinder from "@/components/rooms/ArtFinder";
 import RoomGallery from "@/components/rooms/RoomGallery";
 import { CustomCta, PromiseStrip, RoomReviews } from "@/components/rooms/RoomSections";
@@ -214,6 +215,8 @@ export default async function RoomsPage() {
         />
 
         <RoomReviews />
+
+        <ShippingPartners />
 
         <FAQSection
           eyebrow="Good to know"

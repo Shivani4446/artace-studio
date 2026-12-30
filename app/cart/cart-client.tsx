@@ -16,6 +16,7 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
+import { ShippingPartnersCompact } from "@/components/shipping/ShippingPartners";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
@@ -338,6 +339,8 @@ export default function CartPageClient() {
               Encrypted payment. We never store card or UPI details.
             </p>
           </div>
+
+          <ShippingPartnersCompact className="mt-5 border-t border-[#ece8e1] pt-4" />
         </aside>
       </div>
 

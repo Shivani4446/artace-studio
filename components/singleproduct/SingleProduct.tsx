@@ -25,6 +25,7 @@ import {
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
+import { ShippingPartnersCompact } from "@/components/shipping/ShippingPartners";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
@@ -1664,6 +1665,8 @@ const SingleProduct = ({
               </div>
             </div>
           </div>
+
+          <ShippingPartnersCompact className="mt-6 max-w-[520px]" />
 
           <div className="mt-6 rounded-[10px] border border-[#e6e1d8] bg-white p-4 text-[15px] leading-7 text-[#595959] md:p-5 md:text-[18px] md:leading-8">
             <p>

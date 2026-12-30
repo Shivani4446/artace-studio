@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import HeroSection from "@/components/homepage/HeroSection";
 import HomeSnowfall from "@/components/homepage/HomeSnowfall";
 import TrustBar from "@/components/homepage/TrustBar";
@@ -69,6 +70,7 @@ const Home = async () => {
       <TrueArtistrySection />
       <AboutUsPanel />
       <Testimonials />
+      <ShippingPartners />
       <DesignTogetherPanel />
       <SamoraSpotlight />
       <FAQSection

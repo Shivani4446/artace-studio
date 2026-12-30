@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import Reveal from "@/components/atelier/collection/Reveal";
 import Price from "@/components/rooms/Price";
 import RoomCollection from "@/components/rooms/RoomCollection";
@@ -227,6 +228,8 @@ export default async function RoomPage({ params }: PageProps) {
         />
 
         <RoomReviews />
+
+        <ShippingPartners />
 
         <FAQSection
           eyebrow="Good to know"

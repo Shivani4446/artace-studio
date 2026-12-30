@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUp, Star } from "lucide-react";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import BriefProvider from "@/components/custom-order/BriefProvider";
 import CustomOrderForm from "@/components/custom-order/CustomOrderForm";
 import CustomOrderHero from "@/components/custom-order/CustomOrderHero";
@@ -254,6 +255,8 @@ export default async function CustomOrderPage() {
               </div>
             </div>
           </section>
+
+          <ShippingPartners />
 
           <FAQSection title="Custom painting questions, answered" items={FAQS} id="custom-order-faq" className="bg-[#f6f4ef] py-14 md:py-24" />
 

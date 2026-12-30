@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, ChevronRight, Lock, Plus, ShieldCheck, Tag } from "lucide-react";
+import { ShippingPartnersCompact } from "@/components/shipping/ShippingPartners";
 import { POINT_VALUE_INR } from "@/lib/rewards/constants";
 import { useAuthSession } from "@/components/auth/AuthSessionProvider";
 import GuestCheckoutNotice from "@/components/checkout/GuestCheckoutNotice";
@@ -922,6 +923,9 @@ export default function CheckoutPageClient() {
             <ShieldCheck className="h-3.5 w-3.5" />
             You&apos;ll confirm the final amount in the secure payment window.
           </p>
+
+          {/* These partners deliver within India only. */}
+          {form.country.trim().toUpperCase() === "IN" && <ShippingPartnersCompact className="mt-5 border-t border-[#ece8e1] pt-4" />}
         </aside>
 
         {/* Phones and tablets: reassurance after the summary. */}

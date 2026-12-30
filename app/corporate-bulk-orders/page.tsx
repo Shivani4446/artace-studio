@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import CorporateLeadForm from "@/components/corporate/CorporateLeadForm";
 import { buildSiteUrl } from "@/lib/site";
 import { generateServiceSchema } from "@/lib/schema";
@@ -278,6 +279,8 @@ const CorporateBulkOrdersPage = () => {
       </section>
 
       <BulkOrderingProcess />
+
+      <ShippingPartners />
 
       <section className="bg-white text-[#1a1a1a]">
         <div className="mx-auto w-full max-w-[1440px] px-6 py-16 md:px-12 md:py-20">

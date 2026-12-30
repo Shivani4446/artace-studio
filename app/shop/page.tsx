@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import ShippingPartners from "@/components/shipping/ShippingPartners";
 import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
 import ShopCatalog from "@/components/shop/ShopCatalog";
 import type { ShopProduct, SizeBucket } from "@/components/shop/types";
@@ -495,6 +496,8 @@ const ShopPage = async () => {
       <Suspense fallback={null}>
         <ShopCatalog products={products} loadError={loadError} />
       </Suspense>
+      <ShippingPartners />
+
       <FAQSection
         id="shop-faqs"
         eyebrow="Shop FAQ"
