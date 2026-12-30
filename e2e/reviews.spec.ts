@@ -20,3 +20,12 @@ test("the return checker follows the return policy", async ({ page }) => {
   await returns.getByText("Another country").click();
   await expect(returns.getByText("We can't take back framed paintings or international orders.")).toBeVisible();
 });
+
+test("the hero changes painting and links to it", async ({ page }) => {
+  const hero = page.locator("#reviews-hero");
+  await hero.getByRole("button", { name: "Ritesh Patil on Shankar Maharaj" }).click();
+  const slide = hero.locator('[data-active="true"]');
+  await expect(slide).toContainText("such a affordable rates");
+  await expect(slide.getByRole("link", { name: /View painting/ })).toHaveAttribute("href", "/shop/shankar-maharaj-canvas-painting");
+  await expect(slide.getByRole("img")).toBeVisible();
+});

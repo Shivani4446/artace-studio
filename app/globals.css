@@ -1678,6 +1678,13 @@ html[data-header-hidden] .app-below-header {
   }
 }
 
+/* /reviews: time left on the hero painting being shown. */
+@keyframes reviews-progress {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 /* /rewards: a new passbook line is written in from the left. */
 .rewards-entry {
   animation: rewards-entry 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;

@@ -3,14 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 import ReturnChecker from "@/components/reviews/ReturnChecker";
+import ReviewsHero from "@/components/reviews/ReviewsHero";
 import ReviewWall from "@/components/reviews/ReviewWall";
-import { FAQS, GANESHA, GOOGLE_READ_URL, GOOGLE_WRITE_URL, REVIEWS, SHANKAR_MAHARAJ, TRUSTPILOT_URL } from "@/lib/reviews/content";
+import { FAQS, GOOGLE_READ_URL, GOOGLE_WRITE_URL, HERO_SLIDES, TRUSTPILOT_URL } from "@/lib/reviews/content";
 import { fetchProductsBySlugs } from "@/lib/rooms";
 import { buildSiteUrl } from "@/lib/site";
 
+export const runtime = "edge";
 export const revalidate = 300;
 
-const TITLE = "Artace Studio Reviews | What Customers Say About Our Paintings";
+const TITLE = "Artace Studio Reviews | Handmade Canvas Paintings in Real Homes";
 const DESCRIPTION =
   "Read Artace Studio reviews in customers' own words: painting quality, packaging, custom orders and price. Check if your order can be returned, too.";
 const URL = buildSiteUrl("/reviews");
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: URL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Artace Studio reviews, word for word" }] },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Artace Studio reviews from people who bought our paintings" }] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
 };
 
@@ -58,48 +60,17 @@ const PROMPTS = [
   "What would you tell a friend who's thinking of ordering?",
 ];
 
-const review = (id: string) => REVIEWS.find((item) => item.id === id)!;
-
 export default async function ReviewsPage() {
-  const products = new Map((await fetchProductsBySlugs([GANESHA.slug, SHANKAR_MAHARAJ.slug])).map((product) => [product.slug, product]));
-  const hung = [
-    { ...GANESHA, by: "Neelam Desai", quote: "The detail and strokes really are finest", tilt: "-rotate-2" },
-    { ...SHANKAR_MAHARAJ, by: "Ritesh Patil", quote: "Great work by the artist", tilt: "rotate-2" },
-  ].flatMap((item) => {
-    const image = products.get(item.slug)?.image;
-    return image && review(item.slug === GANESHA.slug ? "neelam" : "ritesh").text.includes(item.quote) ? [{ ...item, image }] : [];
-  });
+  // Pictures and quotes are stored with the site; only prices come from the shop,
+  // and the hero simply leaves them out if the shop doesn't answer.
+  const products = await fetchProductsBySlugs(HERO_SLIDES.map(({ slug }) => slug)).catch(() => []);
+  const prices = Object.fromEntries(products.map(({ slug, price, hasOptions }) => [slug, { price, from: hasOptions }]));
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <main className="bg-white text-[#0d3b2e]">
-        <section id="reviews-hero" className="overflow-hidden bg-[#0d3b2e] px-4 pb-16 pt-12 text-white sm:px-6 md:px-12 md:pb-24 md:pt-20">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-            <div>
-              <h1 className="font-display text-[46px] leading-[1.06] md:text-[76px] xl:text-[88px]">
-                Artace Studio reviews, <span className="whitespace-nowrap text-[#ffb3cf]">word for word</span>
-              </h1>
-              <p className="mt-6 max-w-[480px] text-[18px] leading-[1.6] text-white/85 md:text-[20px]">
-                Buying a painting from a photo takes some trust. Here&apos;s what customers wrote about theirs.
-              </p>
-              <a href="#reviews" className="app-press mt-8 inline-flex min-h-[56px] items-center justify-center rounded-[12px] bg-[#ffb3cf] px-7 text-[16px] font-semibold text-[#0d3b2e] transition-colors hover:bg-[#ffc9dd] max-sm:w-full">Read the reviews</a>
-            </div>
-            <ul className="grid grid-cols-2 items-end gap-4 sm:gap-7">
-              {hung.map(({ slug, name, image, by, quote, tilt }, index) => (
-                <li key={slug} className="rooms-rise" style={{ animationDelay: `${150 + index * 150}ms` }}>
-                  <Link href={`/shop/${slug}`} className="group block">
-                    <Image src={image} alt={`${name} painting`} width={700} height={1000} priority sizes="(max-width: 1023px) 46vw, 310px" className="h-auto max-h-[520px] w-full rounded-[3px] object-cover shadow-[0_30px_50px_-20px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:-translate-y-1.5" />
-                    <span className={`relative z-10 -mt-7 block bg-[#ffb3cf] p-3.5 text-[#0d3b2e] shadow-[0_12px_24px_-10px_rgba(0,0,0,0.5)] sm:mx-3 sm:p-5 ${tilt}`}>
-                      <span className="block font-display text-[18px] leading-[1.25] sm:text-[23px]">&ldquo;{quote}&rdquo;</span>
-                      <span className="mt-2 block text-[14px]">{by}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <ReviewsHero prices={prices} />
 
         <section id="reviews" className={`scroll-mt-[95px] md:scroll-mt-[139px] ${pad}`}>
           <div className="mx-auto max-w-[1280px]">

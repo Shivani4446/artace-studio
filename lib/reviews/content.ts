@@ -84,3 +84,29 @@ export const FAQS = [
   { question: "Can I see the paintings in person?", answer: "Yes. Our studio is in Pune, Maharashtra. Call or WhatsApp +91 96576 09102 between 9 AM and 9 PM to plan a visit." },
   { question: "Do you deliver outside India?", answer: "Yes. Import duties and taxes are paid to the courier on delivery and aren't included in our prices. International orders can't be returned, so ask us for extra photos first." },
 ];
+
+export type HeroSlide = {
+  id: string;
+  slug: string;
+  painting: string;
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  before: string;
+  /** Highlighted part of the quote. */
+  mark: string;
+  after: string;
+  by: string;
+  /** What the reviewer bought, when it isn't exactly the painting shown. */
+  context?: string;
+  wall: string;
+};
+
+/** Hero paintings. The first two were reviewed on their own pages; the others say what was bought. */
+export const HERO_SLIDES: HeroSlide[] = [
+  { id: "neelam", slug: GANESHA.slug, painting: GANESHA.name, image: "/reviews/vakratund-ganesha.webp", width: 900, height: 896, alt: "Vakratund Ganesha handmade canvas painting in orange and red", before: "Best Ganesha painting I bought! ", mark: "The detail and strokes really are finest", after: "", by: "Neelam Desai", wall: "#0d3b2e" },
+  { id: "24bites", slug: "radha-krishna-3-canvas-painting", painting: "Radha Krishna", image: "/reviews/radha-krishna.webp", width: 640, height: 654, alt: "Radha Krishna canvas painting with Krishna playing the flute", before: "", mark: "The quality they offer is so good", after: " and all the packaging is very neatly done with goodies also", by: "24Bites, Pune", context: "Bought a Radha Krishna and a Mahadev painting", wall: "#8f3312" },
+  { id: "ritesh", slug: SHANKAR_MAHARAJ.slug, painting: SHANKAR_MAHARAJ.name, image: "/reviews/shankar-maharaj.webp", width: 640, height: 973, alt: "Shankar Maharaj canvas painting", before: "Great work by the artist with ", mark: "such a affordable rates", after: "", by: "Ritesh Patil", wall: "#43265f" },
+  { id: "anuj", slug: "sacred-temple-reflections-indian-temple-painting-on-canvas", painting: "Temple Reflections", image: "/reviews/temple-reflections.webp", width: 900, height: 899, alt: "Temple Reflections textured canvas painting of an Indian temple", before: "The final result ", mark: "changed the entire atmosphere of the space", after: "", by: "Anuj Kathed, Mumbai", context: "Bought a painting for the living room", wall: "#0f4a5c" },
+];
