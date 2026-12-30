@@ -32,6 +32,8 @@ test("a page that misses a code file reloads itself and works", async ({ page })
   await page.goto("/exhibition");
   const plan = page.locator("#plan");
   await expect(async () => {
+    // Move away first: repeating a value set before the page was ready does nothing.
+    await plan.getByRole("slider").fill("20");
     await plan.getByRole("slider").fill("30");
     await expect(plan.getByText("Room for about 6 paintings")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 25_000 });

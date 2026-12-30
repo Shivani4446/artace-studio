@@ -1,262 +1,161 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Percent,
-  Clock,
-  Wallet,
-  Gift,
-  Headset,
-  Share2,
-} from "lucide-react";
-import FAQSection, { type FAQItem } from "@/components/seo/FAQSection";
+import { ChevronDown } from "lucide-react";
+import EarningsLadder from "@/components/affiliates/EarningsLadder";
+import HeroChat from "@/components/affiliates/HeroChat";
+import ShareWords from "@/components/affiliates/ShareWords";
+import SixtyDays from "@/components/affiliates/SixtyDays";
+import { FAQS, HERO_SLUG, LADDER } from "@/lib/affiliates/content";
+import { fetchProductsBySlugs } from "@/lib/rooms";
+import { generateFaqSchema } from "@/lib/schema/faq";
 import { buildSiteUrl } from "@/lib/site";
 
+export const runtime = "edge";
+export const revalidate = 300;
+
+const TITLE = "Art Affiliate Programme in India: Earn 10% | Artace Studio";
+const DESCRIPTION =
+  "Share handmade Indian paintings and earn 10% of every order from your link. Free to join, 60 days to earn from each click, paid by UPI or bank transfer.";
+const URL = buildSiteUrl("/affiliates");
+const OG_IMAGE = buildSiteUrl("/affiliates/og.webp");
+const APPLY = "/dashboard/affiliate";
+
 export const metadata: Metadata = {
-  title: "Affiliate Program India | Earn Commission Promoting Handmade Art | Artace Studio",
-  description:
-    "Join Artace Studio's affiliate program and earn 10% commission on every sale you refer. Free to join, 60-day tracking cookie, get paid via UPI or bank transfer — built for India, open worldwide.",
-  alternates: {
-    canonical: buildSiteUrl("/affiliates"),
-  },
-  openGraph: {
-    title: "Affiliate Program India | Artace Studio",
-    description: "Earn 10% commission promoting handmade Indian art. Free to join.",
-    url: buildSiteUrl("/affiliates"),
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Affiliate Program India | Artace Studio",
-    description: "Earn 10% commission promoting handmade Indian art. Free to join.",
-  },
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: URL },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: URL, type: "website", images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: "Rajasthani Camel painting above a sofa in a sunny living room" }] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
 };
 
-const BENEFITS = [
-  {
-    icon: Percent,
-    title: "10% Commission",
-    text: "Earn 10% on every order your link brings in — no hidden tiers, no minimums.",
-  },
-  {
-    icon: Clock,
-    title: "60-Day Cookie Window",
-    text: "Get credit for a sale up to 60 days after someone clicks your link, on any page.",
-  },
-  {
-    icon: Wallet,
-    title: "Get Paid via UPI or Bank Transfer",
-    text: "Choose UPI or NEFT/IMPS bank transfer — set it up once from your dashboard.",
-  },
-  {
-    icon: Gift,
-    title: "Free to Join",
-    text: "No fees, no minimum audience size — apply from your Artace Studio account.",
-  },
-  {
-    icon: Headset,
-    title: "Real Support",
-    text: "Track clicks, referrals, and earnings from your own dashboard, anytime.",
-  },
-];
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": `${URL}#webpage`, url: URL, name: "Artace Studio affiliate programme", description: DESCRIPTION, primaryImageOfPage: OG_IMAGE },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: buildSiteUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Affiliate programme", item: URL },
+      ],
+    },
+    generateFaqSchema(FAQS),
+  ],
+};
 
 const STEPS = [
-  {
-    step: "1",
-    title: "Apply",
-    text: "Sign in to your Artace Studio account and apply from your dashboard.",
-  },
-  {
-    step: "2",
-    title: "Get Approved",
-    text: "We review every application personally, usually within 24-48 hours.",
-  },
-  {
-    step: "3",
-    title: "Share Your Link",
-    text: "Add your unique code to any Artace Studio page — a product, a collection, or the homepage.",
-  },
-  {
-    step: "4",
-    title: "Earn & Get Paid",
-    text: "Earn 10% on every referred sale, tracked in your dashboard and paid out via UPI or bank transfer.",
-  },
+  ["Apply", "Sign in or make a free account, then give us your mobile number and city."],
+  ["Get your link", "We read every application ourselves, usually within 24 to 48 hours. Your link then appears in your dashboard."],
+  ["Share it", "Your dashboard counts every click and every order that comes from it."],
+  ["We check the order", "A new sale shows as pending until we've checked it."],
+  ["Get paid", "By UPI or bank transfer. We email you a list of the orders it covers."],
 ];
 
-const FAQ_ITEMS: FAQItem[] = [
-  {
-    question: "How much commission do I earn?",
-    answer: "A flat 10% on the total value of every order placed through your referral link.",
-  },
-  {
-    question: "How long does my referral link stay credited to me?",
-    answer:
-      "60 days from the click. If someone clicks your link and orders anytime within 60 days, you get the commission.",
-  },
-  {
-    question: "Is there a cost to join?",
-    answer: "No — the affiliate program is completely free to join.",
-  },
-  {
-    question: "How do I get paid?",
-    answer:
-      "Via UPI or bank transfer (NEFT/IMPS) — add your payout details from your affiliate dashboard once approved.",
-  },
-  {
-    question: "Do I need to be an Artace Studio customer to apply?",
-    answer:
-      "You need an Artace Studio account to apply, since your referral link and earnings are tied to it — creating an account is free and takes a minute.",
-  },
-  {
-    question: "How long does approval take?",
-    answer: "We review every application personally, typically within 24-48 hours.",
-  },
-  {
-    question: "Can I share my link on any page, or only a specific landing page?",
-    answer:
-      "Any page on artacestudio.com — a specific painting, a collection, or the homepage all work with your referral code appended.",
-  },
-  {
-    question: "Can I track my clicks and earnings?",
-    answer:
-      "Yes — your dashboard shows total clicks, orders referred, and earnings broken down by pending and paid.",
-  },
-];
+const h2 = "text-balance font-display text-[36px] leading-[1.07] md:text-[60px]";
+const pad = "px-4 py-16 sm:px-6 md:px-12 md:py-28";
+const cta = "app-press inline-flex min-h-[56px] items-center justify-center px-7 text-[16px] font-semibold transition-colors";
 
-const AffiliatesPage = () => {
+export default async function AffiliatesPage() {
+  const products = await fetchProductsBySlugs(LADDER.map(({ slug }) => slug)).catch(() => []);
+  const ladder = LADDER.map((item) => {
+    const product = products.find(({ slug }) => slug === item.slug);
+    return { ...item, price: product?.price ?? item.price, from: product?.hasOptions ?? false };
+  });
+  const heroPrice = ladder.find(({ slug }) => slug === HERO_SLUG)!.price;
+
   return (
-    <main className="bg-[#f4f2ee] text-[#1f1f1f]">
-      <section className="bg-[#1f1f1f] px-4 py-16 text-center text-white sm:px-6 md:px-12 md:py-24">
-        <div className="mx-auto max-w-[860px]">
-          <p className="font-inter text-[13px] uppercase tracking-[0.12em] text-white/60">
-            Affiliate Program
-          </p>
-          <h1 className="mt-4 font-display text-[36px] leading-[1.1] md:text-[56px]">
-            Earn Commission Sharing Handmade Indian Art
-          </h1>
-          <p className="mt-5 text-[16px] leading-7 text-white/75 md:text-[19px] md:leading-8">
-            Free to join. Earn 10% on every sale you refer, with a 60-day
-            tracking window and payouts via UPI or bank transfer — built for
-            creators and art lovers in India, open to anyone worldwide.
-          </p>
-          <Link
-            href="/dashboard/affiliate"
-            className="mt-8 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[6px] bg-white px-6 text-[16px] font-medium text-[#1f1f1f] transition-colors hover:bg-[#f2f2f2]"
-          >
-            Apply Now
-            <Share2 className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-
-      <section className="px-4 py-10 sm:px-6 md:px-12 md:py-14">
-        <div className="mx-auto grid max-w-[900px] grid-cols-3 gap-4 md:gap-6">
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <p className="font-display text-[28px] text-[#1f1f1f] md:text-[34px]">20,000+</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Global Collectors</p>
-          </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <Image
-              src="/google-logo.png"
-              alt="Google"
-              width={28}
-              height={28}
-              className="mx-auto h-7 w-7"
-            />
-            <p className="mt-2 font-display text-[28px] text-[#1f1f1f] md:text-[34px]">5.0</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Google Reviews</p>
-          </div>
-          <div className="rounded-[14px] border border-[#1f1f1f]/10 bg-white p-5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.04)]">
-            <Image
-              src="/trustpilot-logo.svg"
-              alt="Trustpilot"
-              width={90}
-              height={22}
-              className="mx-auto h-[18px] w-auto"
-            />
-            <p className="mt-2 font-display text-[28px] text-[#126849] md:text-[34px]">4.5</p>
-            <p className="mt-1 text-[13px] text-[#6a655d] md:text-[14px]">Excellent Rating</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-        <div className="mx-auto max-w-[1200px]">
-          <h2 className="text-center font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-            Why Promote Artace Studio
-          </h2>
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-5">
-            {BENEFITS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="flex flex-col items-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE7DA] text-[#5b4f3f]">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 font-display text-[19px] leading-[1.2] text-[#313131]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-6 text-[#595959]">{text}</p>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <main className="bg-white text-[#10292c]">
+        <section className="overflow-hidden bg-[#0c4a51] text-white">
+          <div className="grid lg:min-h-[680px] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1fr)]">
+            <div className="flex flex-col justify-center px-4 pb-10 pt-10 sm:px-6 md:px-12 md:pt-16 lg:py-16 lg:pr-10 xl:pl-[max(48px,calc((100vw-1280px)/2))]">
+              <h1 className="text-balance font-display text-[40px] leading-[1.04] md:text-[62px] lg:text-[48px] xl:text-[62px]">Get paid when they ask where your painting is from</h1>
+              <p className="mt-6 max-w-[500px] text-[18px] leading-[1.6] text-white/90 md:text-[19px]">Join the Artace Studio affiliate programme. Answer with your link, and when they buy, 10% of what they pay is yours.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href={APPLY} className={`${cta} bg-[#ff8a1f] text-[#10292c] hover:bg-[#ffa652]`}>Apply for free</Link>
+                <a href="#earnings" className={`${cta} border border-white/60 hover:bg-white/10`}>See what you&apos;d earn</a>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-        <div className="mx-auto max-w-[1100px]">
-          <h2 className="text-center font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-            Who It&apos;s For
-          </h2>
-          <p className="mx-auto mt-4 max-w-[720px] text-center text-[15px] leading-7 text-[#595959] md:text-[17px]">
-            Content creators, home decor and art bloggers, interior styling
-            influencers, and anyone in India (or beyond) with an audience that
-            loves authentic, handmade art — no minimum following required.
-          </p>
-        </div>
-      </section>
-
-      <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-        <div className="mx-auto max-w-[1100px] text-center">
-          <h2 className="font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[42px]">
-            How It Works
-          </h2>
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(({ step, title, text }) => (
-              <div key={step} className="flex flex-col items-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1f1f1f] font-display text-[18px] text-white">
-                  {step}
-                </span>
-                <h3 className="mt-4 font-display text-[19px] text-[#313131]">{title}</h3>
-                <p className="mt-2 max-w-[260px] text-[14px] leading-6 text-[#595959]">{text}</p>
+            </div>
+            <div className="relative lg:min-h-full">
+              <div className="relative h-[270px] sm:h-[420px] lg:absolute lg:inset-0 lg:h-auto">
+                <Image src="/affiliates/room.webp" alt="Rajasthani Camel, a bright painting of a decorated camel, above a sofa in a sunny living room" fill priority sizes="(max-width: 1023px) 100vw, 56vw" className="object-cover object-[52%_20%] lg:object-[0%_0%]" />
               </div>
-            ))}
+              <div className="relative mx-4 -mt-10 mb-10 sm:mx-auto sm:max-w-[440px] lg:absolute lg:bottom-10 lg:left-6 lg:m-0 lg:w-[380px] xl:-left-14">
+                <HeroChat price={heroPrice} />
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-        <div className="mx-auto max-w-[900px] rounded-[20px] border border-[#1f1f1f]/10 bg-white p-8 text-center shadow-[0_18px_40px_rgba(31,31,31,0.05)] md:p-12">
-          <h2 className="font-display text-[26px] leading-[1.12] text-[#1f1f1f] md:text-[36px]">
-            Ready to Start Earning?
-          </h2>
-          <p className="mx-auto mt-3 max-w-[520px] text-[15px] leading-7 text-[#595959] md:text-[16px]">
-            Sign in to your Artace Studio account to apply — it takes less than
-            a minute.
-          </p>
-          <Link
-            href="/dashboard/affiliate"
-            className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[6px] bg-[#1f1f1f] px-6 text-[16px] font-medium text-white transition-colors hover:bg-black"
-          >
-            Apply Now
-            <Share2 className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
+        <section id="earnings" className={`scroll-mt-[95px] overflow-hidden md:scroll-mt-[139px] ${pad}`}>
+          <div className="mx-auto max-w-[1280px]">
+            <h2 className={`${h2} max-w-[860px] max-sm:text-[32px]`}><span className="block">10% of a tea coaster.</span> <span className="block">10% of a masterpiece.</span></h2>
+            <p className="mt-5 max-w-[600px] text-[18px] leading-[1.65]">The rate is the same on everything in our shop. Pick something your friends would love.</p>
+            <div className="mt-12 md:mt-10 lg:-mt-10"><EarningsLadder items={ladder} /></div>
+          </div>
+        </section>
 
-      <FAQSection
-        title="Affiliate Program FAQ"
-        items={FAQ_ITEMS}
-      />
-    </main>
+        <section className={`bg-[#d8e8e5] ${pad}`}>
+          <div className="mx-auto max-w-[1280px]">
+            <h2 className={`${h2} max-w-[860px]`}>Nobody buys a painting in five minutes</h2>
+            <p className="mt-5 max-w-[640px] text-[18px] leading-[1.65]">They measure the wall and ask the family first. So if someone opens your link today, you have 60 days to earn from it.</p>
+            <div className="mt-10 md:mt-14"><SixtyDays /></div>
+          </div>
+        </section>
+
+        <section className={`bg-[#0c4a51] text-white ${pad}`}>
+          <div className="mx-auto max-w-[1280px]">
+            <h2 className={`${h2} max-w-[820px]`}>What to say, and where to say it</h2>
+            <p className="mt-5 max-w-[640px] text-[18px] leading-[1.65] text-white/90">Your link works on any page of our site. Just add your code to the end:</p>
+            <div className="mt-4 text-[17px] [overflow-wrap:anywhere] md:text-[20px]">artacestudio.com/<wbr />shop/<wbr />{HERO_SLUG}<wbr /><strong className="whitespace-nowrap bg-[#ff8a1f] px-1.5 py-0.5 font-semibold text-[#10292c]">?ref=your-code</strong></div>
+            <div className="mt-12 md:mt-20"><ShareWords /></div>
+            <p className="mt-10 max-w-[720px] border-t border-white/30 pt-6 text-[16px] leading-[1.65] text-white/90">Every example says you earn a commission. India&apos;s advertising rules ask for that, and people trust you more when you tell them.</p>
+          </div>
+        </section>
+
+        <section className={`bg-[#ff8a1f] ${pad}`}>
+          <div className="mx-auto grid max-w-[1280px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+            <div className="lg:sticky lg:top-[180px] lg:self-start">
+              <h2 className={h2}>From applying to getting paid</h2>
+              <p className="mt-5 max-w-[440px] text-[18px] leading-[1.65]">It&apos;s free, and there&apos;s no minimum following. A family WhatsApp group is a fine place to start.</p>
+              <Link href={APPLY} className={`${cta} mt-8 bg-[#10292c] text-white hover:bg-black max-sm:w-full`}>Apply for free</Link>
+            </div>
+            <ol className="border-t-2 border-[#10292c]">
+              {STEPS.map(([title, text], index) => (
+                <li key={title} className="grid grid-cols-[48px_1fr] gap-x-3 border-b border-[#10292c]/50 py-6 md:grid-cols-[84px_1fr] md:py-8">
+                  <span aria-hidden="true" className="font-display text-[34px] leading-none md:text-[52px]">{index + 1}</span>
+                  <div>
+                    <h3 className="font-display text-[26px] leading-[1.15] md:text-[34px]">{title}</h3>
+                    <p className="mt-2 text-[17px] leading-[1.6] md:text-[18px]">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className={pad}>
+          <div className="mx-auto grid max-w-[1280px] gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
+            <div>
+              <h2 className={h2}>Before you apply</h2>
+              <p className="mt-5 max-w-[380px] text-[17px] leading-[1.65]">Buying art for clients? See our <Link href="/trade" className="font-semibold underline underline-offset-4">trade programme</Link>. Something else? <Link href="/contact-us" className="font-semibold underline underline-offset-4">Ask us</Link>.</p>
+            </div>
+            <div className="border-t border-[#10292c]/30">
+              {FAQS.map(({ question, answer }) => (
+                <details key={question} className="group border-b border-[#10292c]/30">
+                  <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[18px] font-semibold leading-snug [&::-webkit-details-marker]:hidden">
+                    <h3>{question}</h3>
+                    <ChevronDown className="h-5 w-5 shrink-0 transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <p className="max-w-[640px] pb-6 text-[17px] leading-[1.65]">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
-};
-
-export default AffiliatesPage;
+}
