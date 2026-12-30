@@ -128,7 +128,7 @@ export default async function AboutPage() {
                 { src: "/shivani-sank-profile.webp", name: "Shivani Sank", role: "Tech Head", text: "She keeps the website quick and reliable, from browsing to checkout." },
               ].map(({ src, name, role, text }) => (
                 <div key={name}>
-                  <div className="relative aspect-square w-[132px] overflow-hidden rounded-[4px] sm:w-full">
+                  <div className="relative aspect-[1/1] w-[132px] overflow-hidden rounded-[4px] sm:w-full">
                     <Image src={src} alt={name} fill sizes="260px" className="object-cover object-[50%_22%]" />
                   </div>
                   <h3 className="mt-4 font-display text-[23px] leading-tight">{name}</h3>
